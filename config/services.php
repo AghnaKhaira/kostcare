@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'cleaner_test_account' => [
+        'name' => env('CLEANER_TEST_NAME'),
+        'email' => env('CLEANER_TEST_EMAIL'),
+        'phone' => env('CLEANER_TEST_PHONE'),
+        'password' => env('CLEANER_TEST_PASSWORD'),
+    ],
+
 ];

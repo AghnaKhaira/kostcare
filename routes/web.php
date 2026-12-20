@@ -1,6 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\CleanerAssignmentController as AdminCleanerAssignmentController;
+use App\Http\Controllers\Cleaner\CleanerAuthController;
+use App\Http\Controllers\Cleaner\CleanerDashboardController;
+use App\Http\Controllers\Cleaner\CleanerHistoryController;
+use App\Http\Controllers\Cleaner\CleanerHonorariumController;
+use App\Http\Controllers\Cleaner\CleanerPhotoController;
+use App\Http\Controllers\Cleaner\CleanerRegistrationController;
+use App\Http\Controllers\Cleaner\CleanerTaskController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserDashboardController;
@@ -10,8 +18,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // User Dashboard Routes (require auth but not admin)
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('user.dashboard');
+Route::middleware('auth:web')->group(function () {
+    Route::middleware('account.role:customer')->group(function () {
+        Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('user.dashboard');
+    });
 });
 
 // Order Routes
@@ -31,7 +41,29 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth:admin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/orders/{order}/update-status', [DashboardController::class, 'updateStatus'])->name('orders.update-status');
+        Route::post('/orders/{order}/assign-cleaner', [AdminCleanerAssignmentController::class, 'store'])->name('orders.assign-cleaner');
         Route::post('/logout', [App\Http\Controllers\Admin\LoginController::class, 'logout'])->name('logout');
+    });
+});
+
+Route::prefix('cleaner')->name('cleaner.')->group(function () {
+    Route::middleware('guest:cleaner')->group(function () {
+        Route::get('/login', [CleanerAuthController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [CleanerAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+        Route::get('/register', [CleanerRegistrationController::class, 'create'])->name('register');
+        Route::post('/register', [CleanerRegistrationController::class, 'store'])->middleware('throttle:5,1')->name('register.submit');
+    });
+
+    Route::middleware(['auth:cleaner', 'account.role:cleaner'])->group(function () {
+        Route::post('/logout', [CleanerAuthController::class, 'logout'])->name('logout');
+        Route::get('/dashboard', [CleanerDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/tasks', [CleanerTaskController::class, 'index'])->name('tasks.index');
+        Route::get('/tasks/{assignment}', [CleanerTaskController::class, 'show'])->name('tasks.show');
+        Route::patch('/tasks/{assignment}/status', [CleanerTaskController::class, 'updateStatus'])->name('tasks.status');
+        Route::post('/tasks/{assignment}/photos', [CleanerPhotoController::class, 'store'])->name('tasks.photos.store');
+        Route::get('/tasks/{assignment}/photos/{photo}', [CleanerPhotoController::class, 'show'])->name('tasks.photos.show');
+        Route::get('/history', [CleanerHistoryController::class, 'index'])->name('history');
+        Route::get('/honorariums', [CleanerHonorariumController::class, 'index'])->name('honorariums');
     });
 });
 

@@ -37,17 +37,17 @@
                     
                     <div class="flex justify-between items-start">
                         <span class="text-gray-600">Nama:</span>
-                        <span class="font-semibold text-right">{{ $order->customer_name }}</span>
+                        <span class="font-semibold text-right">{{ $order->mahasiswa_name }}</span>
                     </div>
                     
                     <div class="flex justify-between items-start">
                         <span class="text-gray-600">No. WhatsApp:</span>
-                        <span class="font-semibold text-right">{{ $order->customer_phone }}</span>
+                        <span class="font-semibold text-right">{{ $order->mahasiswa_phone }}</span>
                     </div>
                     
                     <div class="flex justify-between items-start">
                         <span class="text-gray-600">Alamat:</span>
-                        <span class="font-semibold text-right max-w-xs">{{ $order->customer_address }}</span>
+                        <span class="font-semibold text-right max-w-xs">{{ $order->mahasiswa_address }}</span>
                     </div>
                     
                     <div class="flex justify-between items-start">

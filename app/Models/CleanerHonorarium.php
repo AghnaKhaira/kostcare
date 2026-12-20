@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class CleanerHonorarium extends Model
+{
+    protected $table = 'cleaner_honorariums';
+
+    protected $fillable = [
+        'order_id',
+        'cleaner_id',
+        'service_price',
+        'cleaner_percentage',
+        'cleaner_amount',
+        'company_amount',
+        'payment_status',
+        'paid_at',
+    ];
+
+    protected $casts = [
+        'service_price' => 'integer',
+        'cleaner_percentage' => 'integer',
+        'cleaner_amount' => 'integer',
+        'company_amount' => 'integer',
+        'paid_at' => 'datetime',
+    ];
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    public function cleaner()
+    {
+        return $this->belongsTo(Cleaner::class);
+    }
+}

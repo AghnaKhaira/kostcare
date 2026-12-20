@@ -16,6 +16,15 @@
             <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
         </div>
         @endif
+        @if($errors->any())
+        <div role="alert" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+            <ul class="list-disc list-inside">
+                @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+        @endif
 
 <!-- Stats Cards -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -87,9 +96,9 @@
                         </div>
                     </td>
                     <td class="px-6 py-4">
-                        <div class="text-sm font-medium text-gray-900">{{ $order->customer_name }}</div>
-                        <div class="text-sm text-gray-500">{{ $order->customer_phone }}</div>
-                        <div class="text-xs text-gray-400 mt-1">{{ Str::limit($order->customer_address, 40) }}</div>
+                        <div class="text-sm font-medium text-gray-900">{{ $order->mahasiswa_name }}</div>
+                        <div class="text-sm text-gray-500">{{ $order->mahasiswa_phone }}</div>
+                        <div class="text-xs text-gray-400 mt-1">{{ Str::limit($order->mahasiswa_address, 40) }}</div>
                     </td>
                     <td class="px-6 py-4">
                         <div class="text-sm text-gray-900 font-medium">{{ $order->service->name }}</div>
@@ -136,11 +145,38 @@
                                 <option value="dibatalkan" {{ $order->status == 'dibatalkan' ? 'selected' : '' }}>Batalkan</option>
                             </select>
                         </form>
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $order->customer_phone) }}?text=Halo%20{{ urlencode($order->customer_name) }}%2C%20ini%20dari%20KostCare.%20Order%20Anda%20{{ $order->order_number }}%20sudah%20kami%20terima." 
+                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $order->mahasiswa_phone) }}?text=Halo%20{{ urlencode($order->mahasiswa_name) }}%2C%20ini%20dari%20KostCare.%20Order%20Anda%20{{ $order->order_number }}%20sudah%20kami%20terima."
                            target="_blank" 
                            class="ml-2 text-green-600 hover:text-green-800">
                             <i class="fab fa-whatsapp text-xl"></i>
                         </a>
+                        @php
+                            $activeAssignments = $order->cleanerAssignments->whereIn('status', ['menunggu', 'dikerjakan']);
+                        @endphp
+                        <div class="mt-3 min-w-48 border-t border-gray-100 pt-3">
+                            @if($activeAssignments->isNotEmpty())
+                                <p class="mb-1 text-xs font-semibold text-gray-500">Cleaner ditugaskan</p>
+                                @foreach($activeAssignments as $assignment)
+                                    <p class="text-xs text-gray-700">{{ $assignment->cleaner?->name }} · {{ $assignment->status }}</p>
+                                @endforeach
+                            @elseif($activeCleaners->isNotEmpty() && !in_array($order->status, ['selesai', 'dibatalkan'], true))
+                                <form method="POST" action="{{ route('admin.orders.assign-cleaner', $order) }}" class="flex flex-col gap-2">
+                                    @csrf
+                                    <label for="cleaner-{{ $order->id }}" class="text-xs font-semibold text-gray-500">Tugaskan Cleaner</label>
+                                    <select id="cleaner-{{ $order->id }}" name="cleaner_id" required class="max-w-56 rounded border border-gray-300 px-2 py-1 text-xs">
+                                        <option value="">Pilih Cleaner</option>
+                                        @foreach($activeCleaners as $cleaner)
+                                            <option value="{{ $cleaner->id }}">{{ $cleaner->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="self-start rounded bg-orange-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-700">Buat penugasan</button>
+                                </form>
+                            @else
+                                <p class="text-xs text-gray-400">
+                                    {{ $activeCleaners->isEmpty() ? 'Belum ada Cleaner aktif.' : 'Pesanan tidak dapat ditugaskan.' }}
+                                </p>
+                            @endif
+                        </div>
                     </td>
                 </tr>
                 @empty

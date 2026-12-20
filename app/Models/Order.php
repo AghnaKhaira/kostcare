@@ -10,9 +10,9 @@ class Order extends Model
         'order_number',
         'service_id',
         'user_id',
-        'customer_name',
-        'customer_phone',
-        'customer_address',
+        'mahasiswa_name',
+        'mahasiswa_phone',
+        'mahasiswa_address',
         'booking_date',
         'booking_time',
         'status',
@@ -24,6 +24,8 @@ class Order extends Model
 
     protected $casts = [
         'booking_date' => 'date',
+        'points_awarded' => 'boolean',
+        'is_free' => 'boolean',
     ];
 
     public function service()
@@ -34,5 +36,25 @@ class Order extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function cleanerAssignments()
+    {
+        return $this->hasMany(CleanerAssignment::class);
+    }
+
+    public function cleanerHonorariums()
+    {
+        return $this->hasMany(CleanerHonorarium::class);
     }
 }

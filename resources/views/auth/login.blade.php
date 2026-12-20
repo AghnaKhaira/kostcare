@@ -121,6 +121,13 @@
             </div>
         </div>
 
+        <div class="text-center">
+            <a href="{{ route('cleaner.login') }}" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/50 bg-white/15 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white">
+                <i class="fas fa-broom"></i>
+                Masuk sebagai Petugas Kebersihan
+            </a>
+        </div>
+
         <!-- Back to Home -->
         <div class="text-center">
             <a href="{{ route('home') }}" class="inline-flex items-center text-white hover:text-orange-100 font-medium transition">

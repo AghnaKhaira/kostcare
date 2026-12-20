@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+class CleanerAssignment extends Model
+{
+    public $timestamps = false;
+
+    protected $fillable = [
+        'order_id',
+        'cleaner_id',
+        'assigned_by',
+        'assigned_at',
+        'status',
+        'notes',
+    ];
+
+    protected $casts = [
+        'assigned_at' => 'datetime',
+    ];
+
+    public function scopeForCleaner(Builder $query, Cleaner $cleaner): Builder
+    {
+        return $query->where('cleaner_id', $cleaner->getKey());
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    public function cleaner()
+    {
+        return $this->belongsTo(Cleaner::class);
+    }
+
+    public function admin()
+    {
+        return $this->belongsTo(Admin::class, 'assigned_by');
+    }
+
+    public function statusHistory()
+    {
+        return $this->hasMany(TaskStatusHistory::class, 'assignment_id');
+    }
+
+    public function photos()
+    {
+        return $this->hasMany(TaskPhoto::class, 'assignment_id');
+    }
+}

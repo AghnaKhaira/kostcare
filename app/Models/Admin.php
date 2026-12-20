@@ -27,4 +27,9 @@ class Admin extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function cleanerAssignments()
+    {
+        return $this->hasMany(CleanerAssignment::class, 'assigned_by');
+    }
 }

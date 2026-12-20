@@ -105,12 +105,12 @@
                                     
                                     <div>
                                         <p class="text-sm text-gray-500 mb-1">Nama Pelanggan</p>
-                                        <p class="font-semibold text-gray-800">{{ $order->customer_name }}</p>
+                                        <p class="font-semibold text-gray-800">{{ $order->mahasiswa_name }}</p>
                                     </div>
 
                                     <div>
                                         <p class="text-sm text-gray-500 mb-1">Nomor HP</p>
-                                        <p class="font-semibold text-gray-800">{{ $order->customer_phone }}</p>
+                                        <p class="font-semibold text-gray-800">{{ $order->mahasiswa_phone }}</p>
                                     </div>
                                 </div>
 
@@ -126,7 +126,7 @@
 
                                     <div>
                                         <p class="text-sm text-gray-500 mb-1">Alamat</p>
-                                        <p class="font-semibold text-gray-800">{{ $order->customer_address }}</p>
+                                        <p class="font-semibold text-gray-800">{{ $order->mahasiswa_address }}</p>
                                     </div>
 
                                     @if($order->notes)

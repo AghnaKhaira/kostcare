@@ -45,6 +45,11 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+
+        'cleaner' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

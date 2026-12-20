@@ -51,6 +51,42 @@
 
 Buka `http://127.0.0.1:8000`. Seeder membuat akun admin demo `admin@kostcare.com` dengan password `password`; ganti password tersebut sebelum aplikasi digunakan secara publik.
 
+## Modul Cleaner
+
+Cleaner masuk melalui `/cleaner/login`. Akun Cleaner memakai `users` dengan `role=cleaner` dan profil aktif pada `cleaners`. Admin menugaskan order dari dashboard; status tugas mengikuti `menunggu` -> `dikerjakan` -> `selesai`. Status `orders` tetap dikelola Admin agar proses poin Customer tetap berjalan melalui alur yang sudah ada.
+
+Belum memiliki akun? Dari halaman login Cleaner pilih **Daftar sebagai Cleaner**, atau buka `/cleaner/register`. Registrasi meminta nama, email, nomor telepon, dan password minimal 12 karakter. Akun aktif setelah registrasi dan dapat langsung digunakan untuk login; tugas tetap hanya terlihat setelah Admin menugaskan pesanan.
+
+### Akun Cleaner lokal
+
+Isi `CLEANER_TEST_NAME`, `CLEANER_TEST_EMAIL`, `CLEANER_TEST_PHONE`, dan `CLEANER_TEST_PASSWORD` di `.env` lokal. Password harus minimal 12 karakter. Kemudian jalankan:
+
+```powershell
+php artisan db:seed --class=CleanerTestSeeder
+```
+
+Seeder hanya berjalan pada environment `local` atau `testing`, tidak menyediakan kredensial bawaan, dan tidak mengubah akun non-Cleaner yang sudah menggunakan email tersebut. Jangan commit `.env` atau membagikan password.
+
+### REST API
+
+API menggunakan bearer token Laravel Sanctum. Login melalui `POST /api/cleaner/auth/login` dengan JSON `email` dan `password`, lalu kirim token sebagai `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Kegunaan |
+| --- | --- | --- |
+| `POST` | `/api/cleaner/auth/login` | Login dan memperoleh token |
+| `POST` | `/api/cleaner/auth/logout` | Mencabut token aktif |
+| `GET` | `/api/cleaner/profile` | Profil Cleaner |
+| `GET` | `/api/cleaner/tasks` | Daftar tugas; filter opsional `?status=menunggu` |
+| `GET` | `/api/cleaner/tasks/{assignment}` | Detail tugas |
+| `PATCH` | `/api/cleaner/tasks/{assignment}/status` | Memulai atau menyelesaikan tugas |
+| `POST` | `/api/cleaner/tasks/{assignment}/photos` | Upload foto `photo` dengan `photo_type=before` atau `after` |
+| `GET` | `/api/cleaner/tasks/{assignment}/photos/{photo}` | Melihat foto privat |
+| `GET` | `/api/cleaner/tasks/{assignment}/history` | Riwayat perubahan status |
+| `GET` | `/api/cleaner/history` | Riwayat tugas |
+| `GET` | `/api/cleaner/honorariums` | Honor milik Cleaner |
+
+Jalankan `php artisan migrate` pada database development setelah backup untuk membuat tabel token Sanctum yang baru. Jalankan pengujian dengan `php artisan test`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
