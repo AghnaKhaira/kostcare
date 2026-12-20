@@ -11,6 +11,7 @@ use App\Http\Resources\TaskPhotoResource;
 use App\Http\Resources\TaskStatusHistoryResource;
 use App\Models\CleanerAssignment;
 use App\Models\CleanerHonorarium;
+use App\Services\AssignmentChecklistWorkflow;
 use App\Services\CleanerTaskWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -34,12 +35,14 @@ class CleanerTaskController extends Controller
         return CleanerTaskResource::collection($assignments);
     }
 
-    public function show(Request $request, int $assignment)
+    public function show(Request $request, int $assignment, AssignmentChecklistWorkflow $checklistWorkflow)
     {
         $assignment = CleanerAssignment::query()
             ->forCleaner($request->user()->cleaner)
             ->with(['order.service', 'photos', 'statusHistory'])
             ->findOrFail($assignment);
+        $checklistWorkflow->snapshot($assignment);
+        $assignment->load('materialUsages.material', 'materialUsages.equipment');
 
         return new CleanerTaskResource($assignment);
     }

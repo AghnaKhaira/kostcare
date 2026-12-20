@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cleaner;
+use App\Models\CleanerIssue;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,8 +22,25 @@ class DashboardController extends Controller
         $pendingCount = Order::where('status', 'pending')->count();
         $confirmedCount = Order::where('status', 'dikonfirmasi')->count();
         $completedCount = Order::where('status', 'selesai')->count();
+        $pendingCleanerIssues = CleanerIssue::query()
+            ->whereIn('status', ['pending', 'reviewing', 'waiting_customer'])
+            ->with(['cleaner', 'assignment.order'])
+            ->latest()
+            ->limit(5)
+            ->get();
+        $pendingCleanerIssueCount = CleanerIssue::query()
+            ->whereIn('status', ['pending', 'reviewing', 'waiting_customer'])
+            ->count();
 
-        return view('admin.dashboard', compact('orders', 'activeCleaners', 'pendingCount', 'confirmedCount', 'completedCount'));
+        return view('admin.dashboard', compact(
+            'orders',
+            'activeCleaners',
+            'pendingCount',
+            'confirmedCount',
+            'completedCount',
+            'pendingCleanerIssues',
+            'pendingCleanerIssueCount'
+        ));
     }
 
     public function updateStatus(Request $request, $orderId)

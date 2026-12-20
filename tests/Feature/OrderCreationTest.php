@@ -37,5 +37,8 @@ class OrderCreationTest extends TestCase
         $this->assertSame('Test address', $order->mahasiswa_address);
         $this->assertSame('09:30', substr((string) $order->booking_time, 0, 5));
         $this->assertNull($order->user_id);
+        $this->assertSame(10000, $order->service_price_snapshot);
+        $this->assertSame(60, $order->cleaner_percentage_snapshot);
+        $this->assertSame(40, $order->company_percentage_snapshot);
     }
 }

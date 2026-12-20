@@ -62,6 +62,8 @@
                 </div>
             </section>
 
+            @include('cleaner.partials.inventory-checklist', ['assignment' => $assignment])
+
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
@@ -125,6 +127,32 @@
                     <p class="mt-1 font-semibold text-slate-700">{{ $assignment->assigned_at?->format('d M Y, H:i') }}</p>
                 </div>
             </section>
+
+            @if (in_array($assignment->status, ['menunggu', 'dikerjakan'], true))
+                <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
+                    <h2 class="text-lg font-bold text-slate-900">Lapor Kendala</h2>
+                    <p class="mt-1 text-sm text-slate-600">Pesanan tidak akan dibatalkan otomatis. Admin akan menindaklanjuti laporan Anda.</p>
+                    <form method="POST" action="{{ route('cleaner.tasks.issues.store', $assignment) }}" enctype="multipart/form-data" class="mt-4 space-y-3">
+                        @csrf
+                        <label for="issue_type" class="block text-sm font-semibold text-slate-700">Kategori kendala</label>
+                        <select id="issue_type" name="issue_type" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <option value="">Pilih kategori</option>
+                            <option value="pelanggan_tidak_di_lokasi">Pelanggan tidak berada di lokasi</option>
+                            <option value="pelanggan_tidak_dapat_dihubungi">Pelanggan tidak dapat dihubungi</option>
+                            <option value="lokasi_tidak_dapat_diakses">Lokasi tidak dapat diakses</option>
+                            <option value="bahan_tidak_tersedia">Bahan kebersihan tidak tersedia</option>
+                            <option value="peralatan_rusak_atau_tidak_tersedia">Peralatan rusak atau tidak tersedia</option>
+                            <option value="kondisi_lokasi_tidak_sesuai">Kondisi lokasi tidak sesuai pesanan</option>
+                            <option value="lainnya">Kendala lainnya</option>
+                        </select>
+                        <label for="issue_description" class="block text-sm font-semibold text-slate-700">Deskripsi</label>
+                        <textarea id="issue_description" name="description" rows="3" maxlength="3000" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Jelaskan kendala yang terjadi"></textarea>
+                        <label for="issue_evidence" class="block text-sm font-semibold text-slate-700">Foto bukti (opsional)</label>
+                        <input id="issue_evidence" type="file" name="evidence" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-600">
+                        <button type="submit" class="w-full rounded-xl bg-amber-600 px-4 py-3 font-bold text-white hover:bg-amber-700">Kirim laporan kendala</button>
+                    </form>
+                </section>
+            @endif
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 class="text-lg font-bold text-slate-900">Riwayat status</h2>

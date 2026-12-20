@@ -27,4 +27,18 @@ class Service extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    public function materials()
+    {
+        return $this->belongsToMany(Material::class, 'service_materials')
+            ->withPivot('quantity_required')
+            ->withTimestamps();
+    }
+
+    public function equipments()
+    {
+        return $this->belongsToMany(Equipment::class, 'service_equipments')
+            ->withPivot('quantity_required')
+            ->withTimestamps();
+    }
 }

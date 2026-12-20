@@ -53,6 +53,20 @@
                 Akun Cleaner langsung aktif setelah registrasi. Tugas hanya dapat dilihat setelah Admin menugaskan pesanan kepada Anda.
             </div>
 
+            <section class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <h2 class="font-bold text-slate-900">Perjanjian Kerja Sama · v{{ $agreementVersion }}</h2>
+                <div class="mt-3 space-y-2 text-sm text-slate-700">
+                    @foreach (explode("\n", $agreementText) as $term)
+                        <p>{{ $term }}</p>
+                    @endforeach
+                </div>
+                <label for="agreement_accepted" class="mt-4 flex items-start gap-3 text-sm font-semibold text-slate-800">
+                    <input id="agreement_accepted" name="agreement_accepted" type="checkbox" value="1" required class="mt-1 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
+                    <span>Saya telah membaca dan menyetujui Perjanjian Kerja Sama Cleaner.</span>
+                </label>
+                @error('agreement_accepted') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+            </section>
+
             <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-3 font-bold text-white shadow-lg shadow-orange-200 transition hover:from-amber-600 hover:to-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-200">
                 Buat akun Cleaner
             </button>

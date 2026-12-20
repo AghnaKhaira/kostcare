@@ -65,6 +65,32 @@
     </div>
 </div>
 
+<!-- Cleaner Issue Notifications -->
+<div class="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+            <h2 class="font-semibold text-amber-900">Laporan kendala Cleaner</h2>
+            <p class="mt-1 text-sm text-amber-800">{{ $pendingCleanerIssueCount }} laporan menunggu tindak lanjut.</p>
+        </div>
+        <a href="{{ route('admin.cleaner-issues.index') }}" class="rounded-lg bg-amber-700 px-4 py-2 text-center text-sm font-bold text-white hover:bg-amber-800">Kelola laporan</a>
+    </div>
+    @if ($pendingCleanerIssues->isNotEmpty())
+        <ul class="mt-4 divide-y divide-amber-200">
+            @foreach ($pendingCleanerIssues as $issue)
+                <li class="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                    <span class="font-semibold text-amber-950">{{ $issue->assignment?->order?->order_number }} · {{ $issue->cleaner?->name }} · {{ str_replace('_', ' ', $issue->issue_type) }}</span>
+                    <span class="text-amber-800">{{ str_replace('_', ' ', $issue->status) }}</span>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</div>
+
+<div class="mb-6 flex flex-wrap gap-3">
+    <a href="{{ route('admin.cleaner-inventory.index') }}" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700">Kelola Bahan & Peralatan Cleaner</a>
+    <a href="{{ route('admin.cleaner-finance.index') }}" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">Kelola Honor & Pencairan Cleaner</a>
+</div>
+
 <!-- Orders Table -->
 <div class="bg-white rounded-xl shadow">
     <div class="p-6 border-b">

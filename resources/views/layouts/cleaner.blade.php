@@ -28,8 +28,12 @@
                 <div class="hidden items-center gap-5 md:flex">
                     <a href="{{ route('cleaner.dashboard') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Ringkasan</a>
                     <a href="{{ route('cleaner.tasks.index') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Tugas</a>
+                    <a href="{{ route('cleaner.issues.index') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Lapor Kendala</a>
+                    <a href="{{ route('cleaner.services.index') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Informasi Layanan</a>
+                    <a href="{{ route('cleaner.inventory.index') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Bahan & Alat</a>
                     <a href="{{ route('cleaner.history') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Riwayat</a>
                     <a href="{{ route('cleaner.honorariums') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Honor</a>
+                    <a href="{{ route('cleaner.wallet') }}" class="text-sm font-semibold text-slate-600 hover:text-orange-600">Dompet</a>
                 </div>
                 <div class="flex items-center gap-3">
                     <span class="hidden text-sm font-semibold text-slate-700 sm:block">{{ auth('cleaner')->user()->cleaner->name }}</span>
@@ -46,8 +50,12 @@
             <nav class="flex gap-2 overflow-x-auto border-t border-slate-100 px-4 py-2 md:hidden">
                 <a href="{{ route('cleaner.dashboard') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Ringkasan</a>
                 <a href="{{ route('cleaner.tasks.index') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Tugas</a>
+                <a href="{{ route('cleaner.issues.index') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Lapor Kendala</a>
+                <a href="{{ route('cleaner.services.index') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Informasi Layanan</a>
+                <a href="{{ route('cleaner.inventory.index') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Bahan & Alat</a>
                 <a href="{{ route('cleaner.history') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Riwayat</a>
                 <a href="{{ route('cleaner.honorariums') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Honor</a>
+                <a href="{{ route('cleaner.wallet') }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-orange-50">Dompet</a>
             </nav>
         @endauth
     </header>

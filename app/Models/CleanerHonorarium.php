@@ -10,6 +10,7 @@ class CleanerHonorarium extends Model
 
     protected $fillable = [
         'order_id',
+        'assignment_id',
         'cleaner_id',
         'service_price',
         'cleaner_percentage',
@@ -17,6 +18,8 @@ class CleanerHonorarium extends Model
         'company_amount',
         'payment_status',
         'paid_at',
+        'verified_by',
+        'verified_at',
     ];
 
     protected $casts = [
@@ -25,6 +28,7 @@ class CleanerHonorarium extends Model
         'cleaner_amount' => 'integer',
         'company_amount' => 'integer',
         'paid_at' => 'datetime',
+        'verified_at' => 'datetime',
     ];
 
     public function order()
@@ -35,5 +39,20 @@ class CleanerHonorarium extends Model
     public function cleaner()
     {
         return $this->belongsTo(Cleaner::class);
+    }
+
+    public function assignment()
+    {
+        return $this->belongsTo(CleanerAssignment::class, 'assignment_id');
+    }
+
+    public function verifier()
+    {
+        return $this->belongsTo(Admin::class, 'verified_by');
+    }
+
+    public function walletTransaction()
+    {
+        return $this->hasOne(WalletTransaction::class, 'honorarium_id');
     }
 }

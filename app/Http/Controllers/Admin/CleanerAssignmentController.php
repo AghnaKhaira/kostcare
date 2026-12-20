@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cleaner;
 use App\Models\CleanerAssignment;
 use App\Models\Order;
+use App\Services\AssignmentChecklistWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class CleanerAssignmentController extends Controller
 {
-    public function store(Request $request, Order $order)
+    public function store(Request $request, Order $order, AssignmentChecklistWorkflow $checklistWorkflow)
     {
         $validated = $request->validate([
             'cleaner_id' => ['required', 'integer', 'exists:cleaners,id'],
@@ -29,7 +30,7 @@ class CleanerAssignmentController extends Controller
             return back()->withErrors(['cleaner_id' => 'Akun ini bukan akun Cleaner.']);
         }
 
-        DB::transaction(function () use ($validated, $cleaner, $order) {
+        DB::transaction(function () use ($validated, $cleaner, $order, $checklistWorkflow) {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             if (in_array($lockedOrder->status, ['selesai', 'dibatalkan'], true)) {
@@ -62,6 +63,7 @@ class CleanerAssignmentController extends Controller
                 'changed_at' => now(),
                 'notes' => 'Penugasan dibuat oleh Admin.',
             ]);
+            $checklistWorkflow->snapshot($assignment);
         });
 
         return back()->with('success', 'Cleaner berhasil ditugaskan.');

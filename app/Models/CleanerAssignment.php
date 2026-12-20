@@ -51,4 +51,19 @@ class CleanerAssignment extends Model
     {
         return $this->hasMany(TaskPhoto::class, 'assignment_id');
     }
+
+    public function issues()
+    {
+        return $this->hasMany(CleanerIssue::class, 'assignment_id');
+    }
+
+    public function materialUsages()
+    {
+        return $this->hasMany(AssignmentMaterialUsage::class, 'assignment_id');
+    }
+
+    public function honorarium()
+    {
+        return $this->hasOne(CleanerHonorarium::class, 'assignment_id');
+    }
 }

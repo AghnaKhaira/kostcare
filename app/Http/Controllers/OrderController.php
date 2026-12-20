@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CleanerCompensationSetting;
 use App\Models\Order;
 use App\Models\Service;
 use Illuminate\Http\Request;
@@ -12,11 +13,11 @@ class OrderController extends Controller
     {
         $service = Service::findOrFail($serviceId);
         $user = auth()->user();
-        
+
         // Check if user wants to redeem free service
         $canRedeem = $user && $user->canRedeemFreeService();
         $favoriteService = $user?->favorite_service;
-        
+
         return view('orders.create', compact('service', 'canRedeem', 'favoriteService'));
     }
 
@@ -34,13 +35,13 @@ class OrderController extends Controller
         ]);
 
         $user = auth()->user();
+        $service = Service::findOrFail($validated['service_id']);
+        $compensation = CleanerCompensationSetting::current();
         $isFree = false;
-        
+
         // Check if user wants to use points for free service
         if ($user && $request->has('use_points') && $request->use_points) {
             if ($user->canRedeemFreeService()) {
-                $service = Service::find($validated['service_id']);
-                
                 // Check if this is user's favorite service
                 if ($user->favorite_service == $service->id) {
                     $isFree = true;
@@ -54,11 +55,14 @@ class OrderController extends Controller
         }
 
         // Generate order number
-        $orderNumber = 'KC-' . date('Ymd') . '-' . str_pad(Order::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
+        $orderNumber = 'KC-'.date('Ymd').'-'.str_pad(Order::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
 
         $order = Order::create([
             'order_number' => $orderNumber,
             'service_id' => $validated['service_id'],
+            'service_price_snapshot' => $service->price,
+            'cleaner_percentage_snapshot' => $compensation->cleaner_percentage,
+            'company_percentage_snapshot' => $compensation->company_percentage,
             'user_id' => $user?->id,
             'mahasiswa_name' => $validated['customer_name'],
             'mahasiswa_phone' => $validated['customer_phone'],
@@ -77,6 +81,7 @@ class OrderController extends Controller
     public function success($orderId)
     {
         $order = Order::with('service')->findOrFail($orderId);
+
         return view('orders.success', compact('order'));
     }
 }

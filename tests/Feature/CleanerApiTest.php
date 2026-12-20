@@ -6,9 +6,9 @@ use App\Models\Admin;
 use App\Models\Cleaner;
 use App\Models\CleanerAssignment;
 use App\Models\CleanerHonorarium;
+use App\Models\Material;
 use App\Models\Order;
 use App\Models\Service;
-use App\Models\TaskStatusHistory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -182,6 +182,64 @@ class CleanerApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.cleaner_amount', 6000);
+    }
+
+    public function test_issue_reports_are_limited_to_the_authenticated_cleaner(): void
+    {
+        [$user, $cleaner] = $this->createCleaner();
+        [, $otherCleaner] = $this->createCleaner();
+        $ownedAssignment = $this->createAssignment($cleaner);
+        $otherAssignment = $this->createAssignment($otherCleaner);
+        Sanctum::actingAs($user, ['cleaner']);
+
+        $this->postJson("/api/cleaner/tasks/{$otherAssignment->id}/issues", [
+            'issue_type' => 'lainnya',
+            'description' => 'Not my assignment.',
+        ])->assertNotFound();
+
+        $response = $this->postJson("/api/cleaner/tasks/{$ownedAssignment->id}/issues", [
+            'issue_type' => 'lokasi_tidak_dapat_diakses',
+            'description' => 'Pintu lokasi terkunci.',
+        ]);
+        $response->assertCreated()
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.assignment_id', $ownedAssignment->id);
+
+        $issueId = $response->json('data.id');
+        $this->getJson('/api/cleaner/issues')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson("/api/cleaner/issues/{$issueId}")->assertOk();
+        $this->deleteJson("/api/cleaner/issues/{$issueId}")->assertStatus(405);
+    }
+
+    public function test_inventory_api_is_assignment_scoped_and_uses_the_service_catalog(): void
+    {
+        [$user, $cleaner] = $this->createCleaner();
+        [, $otherCleaner] = $this->createCleaner();
+        $assignment = $this->createAssignment($cleaner);
+        $otherAssignment = $this->createAssignment($otherCleaner);
+        $material = Material::create([
+            'name' => 'API checklist solution',
+            'unit' => 'bottle',
+            'is_active' => true,
+        ]);
+        $assignment->order->service->materials()->attach($material->id, ['quantity_required' => 2]);
+        Sanctum::actingAs($user, ['cleaner']);
+
+        $response = $this->getJson("/api/cleaner/tasks/{$assignment->id}/inventory");
+        $response->assertOk()
+            ->assertJsonPath('data.0.name', 'API checklist solution')
+            ->assertJsonPath('data.0.quantity_required', 2);
+        $usageId = $response->json('data.0.id');
+
+        $this->patchJson("/api/cleaner/tasks/{$assignment->id}/inventory/{$usageId}", [
+            'status' => 'prepared',
+            'quantity_prepared' => 2,
+        ])->assertOk()->assertJsonPath('data.status', 'prepared');
+
+        $this->patchJson("/api/cleaner/tasks/{$otherAssignment->id}/inventory/{$usageId}", [
+            'status' => 'prepared',
+            'quantity_prepared' => 2,
+        ])->assertNotFound();
     }
 
     private function createCleaner(): array

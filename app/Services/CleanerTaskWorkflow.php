@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\CleanerAssignment;
+use App\Models\CleanerCompensationSetting;
+use App\Models\CleanerHonorarium;
 use App\Models\TaskPhoto;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +15,8 @@ use Throwable;
 
 class CleanerTaskWorkflow
 {
+    public function __construct(private CleanerWalletService $wallets) {}
+
     public function transition(CleanerAssignment $assignment, string $nextStatus, ?string $notes): CleanerAssignment
     {
         return DB::transaction(function () use ($assignment, $nextStatus, $notes) {
@@ -47,6 +51,29 @@ class CleanerTaskWorkflow
                 'changed_at' => now(),
                 'notes' => $notes,
             ]);
+
+            if ($nextStatus === 'selesai') {
+                $service = $order->service()->firstOrFail();
+                $servicePrice = $order->service_price_snapshot ?? $service->price;
+                $settings = CleanerCompensationSetting::current();
+                $cleanerPercentage = $order->cleaner_percentage_snapshot ?? $settings->cleaner_percentage;
+                $companyPercentage = $order->company_percentage_snapshot ?? $settings->company_percentage;
+                $cleanerAmount = intdiv($servicePrice * $cleanerPercentage, 100);
+
+                $honorarium = CleanerHonorarium::firstOrCreate(
+                    ['assignment_id' => $currentAssignment->getKey()],
+                    [
+                        'order_id' => $order->getKey(),
+                        'cleaner_id' => $currentAssignment->cleaner_id,
+                        'service_price' => $servicePrice,
+                        'cleaner_percentage' => $cleanerPercentage,
+                        'cleaner_amount' => $cleanerAmount,
+                        'company_amount' => $servicePrice - $cleanerAmount,
+                        'payment_status' => 'pending',
+                    ]
+                );
+                $this->wallets->recordPendingHonor($honorarium);
+            }
 
             return $currentAssignment->fresh(['order.service', 'photos', 'statusHistory']);
         });

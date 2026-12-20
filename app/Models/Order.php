@@ -20,12 +20,18 @@ class Order extends Model
         'aroma',
         'points_awarded',
         'is_free',
+        'service_price_snapshot',
+        'cleaner_percentage_snapshot',
+        'company_percentage_snapshot',
     ];
 
     protected $casts = [
         'booking_date' => 'date',
         'points_awarded' => 'boolean',
         'is_free' => 'boolean',
+        'service_price_snapshot' => 'integer',
+        'cleaner_percentage_snapshot' => 'integer',
+        'company_percentage_snapshot' => 'integer',
     ];
 
     public function service()

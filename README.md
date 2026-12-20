@@ -53,9 +53,13 @@ Buka `http://127.0.0.1:8000`. Seeder membuat akun admin demo `admin@kostcare.com
 
 ## Modul Cleaner
 
-Cleaner masuk melalui `/cleaner/login`. Akun Cleaner memakai `users` dengan `role=cleaner` dan profil aktif pada `cleaners`. Admin menugaskan order dari dashboard; status tugas mengikuti `menunggu` -> `dikerjakan` -> `selesai`. Status `orders` tetap dikelola Admin agar proses poin Customer tetap berjalan melalui alur yang sudah ada.
+Cleaner masuk melalui `/cleaner/login`. Akun Cleaner memakai `users` dengan `role=cleaner` dan profil aktif pada `cleaners`. Registrasi hanya mengaktifkan akun setelah Cleaner menerima perjanjian versi yang ditampilkan. Admin menugaskan order dari dashboard; status tugas mengikuti `menunggu` -> `dikerjakan` -> `selesai`. Status `orders` tetap dikelola Admin agar proses poin Customer tetap berjalan melalui alur yang sudah ada.
 
-Belum memiliki akun? Dari halaman login Cleaner pilih **Daftar sebagai Cleaner**, atau buka `/cleaner/register`. Registrasi meminta nama, email, nomor telepon, dan password minimal 12 karakter. Akun aktif setelah registrasi dan dapat langsung digunakan untuk login; tugas tetap hanya terlihat setelah Admin menugaskan pesanan.
+Belum memiliki akun? Dari halaman login Cleaner pilih **Daftar sebagai Cleaner**, atau buka `/cleaner/register`. Registrasi meminta nama, email, nomor telepon, password minimal 12 karakter, dan persetujuan Perjanjian Kerja Sama. Cleaner dapat membuka kembali perjanjian melalui menu **Perjanjian**.
+
+Menu Cleaner menyediakan laporan kendala, informasi layanan, checklist bahan/peralatan, riwayat honor, dan dompet. Laporan kendala tidak membatalkan pesanan otomatis; tindak lanjut Admin dan perubahan status penugasan dicatat. Harga, pembagian honor, dan ketentuan perjanjian disimpan sebagai snapshot agar perubahan kebijakan tidak mengubah order maupun persetujuan lama.
+
+Honor masuk sebagai saldo tertunda setelah tugas selesai. Admin memverifikasi honor sebelum saldo tersedia. Pengajuan pencairan manual mencadangkan saldo sampai diproses; Admin hanya menandai pembayaran `paid` setelah transfer dilakukan. Nomor rekening/e-wallet tersamarkan pada halaman Cleaner.
 
 ### Akun Cleaner lokal
 
@@ -69,7 +73,7 @@ Seeder hanya berjalan pada environment `local` atau `testing`, tidak menyediakan
 
 ### REST API
 
-API menggunakan bearer token Laravel Sanctum. Login melalui `POST /api/cleaner/auth/login` dengan JSON `email` dan `password`, lalu kirim token sebagai `Authorization: Bearer <token>`.
+API menggunakan bearer token Laravel Sanctum. Login Cleaner melalui `POST /api/cleaner/auth/login`; login Admin melalui `POST /api/admin/auth/login`. Keduanya menerima JSON `email` dan `password`; kirim token sebagai `Authorization: Bearer <token>`. Endpoint Admin memerlukan token milik model Admin, bukan token Cleaner.
 
 | Method | Endpoint | Kegunaan |
 | --- | --- | --- |
@@ -84,8 +88,24 @@ API menggunakan bearer token Laravel Sanctum. Login melalui `POST /api/cleaner/a
 | `GET` | `/api/cleaner/tasks/{assignment}/history` | Riwayat perubahan status |
 | `GET` | `/api/cleaner/history` | Riwayat tugas |
 | `GET` | `/api/cleaner/honorariums` | Honor milik Cleaner |
+| `GET` | `/api/cleaner/profile/agreement` | Perjanjian yang disetujui Cleaner |
+| `POST` | `/api/cleaner/tasks/{assignment}/issues` | Membuat laporan kendala; multipart foto bukti opsional |
+| `GET` | `/api/cleaner/issues` | Laporan kendala milik Cleaner |
+| `GET` | `/api/cleaner/services` | Harga, estimasi honor, bahan, dan peralatan layanan aktif |
+| `GET` | `/api/cleaner/tasks/{assignment}/inventory` | Checklist bahan/peralatan tugas |
+| `PATCH` | `/api/cleaner/tasks/{assignment}/inventory/{usage}` | Memperbarui checklist tugas sendiri |
+| `GET` | `/api/cleaner/wallet` | Saldo, rekening tersamarkan, dan transaksi |
+| `POST` | `/api/cleaner/payout-accounts` | Menambahkan rekening bank/e-wallet |
+| `POST` | `/api/cleaner/withdrawals` | Mengajukan pencairan saldo tersedia |
+| `POST` | `/api/admin/auth/logout` | Mencabut token Admin aktif |
+| `GET` | `/api/admin/cleaner/issues` | Melihat dan menindaklanjuti laporan kendala |
+| `GET` | `/api/admin/cleaner/inventory` | Mengelola bahan, peralatan, dan laporan kekurangan |
+| `GET` | `/api/admin/cleaner/finance` | Kebijakan, honor tertunda, dan pencairan aktif/riwayat |
+| `PUT` | `/api/admin/cleaner/finance/settings` | Mengubah pembagian honor dan jadwal rekap mingguan |
+| `PATCH` | `/api/admin/cleaner/finance/honorariums/{honorarium}/verify` | Memverifikasi honor dan mengkreditkan wallet satu kali |
+| `PATCH` | `/api/admin/cleaner/finance/withdrawals/{withdrawal}` | Memproses atau menolak pencairan |
 
-Jalankan `php artisan migrate` pada database development setelah backup untuk membuat tabel token Sanctum yang baru. Jalankan pengujian dengan `php artisan test`.
+Endpoint laporan, tugas, bukti foto, wallet, dan rekening membatasi data ke Cleaner terautentikasi. Gunakan hanya migrasi tambahan dengan `php artisan migrate` setelah backup database; jangan gunakan `migrate:fresh` atau `db:wipe` pada data yang sudah ada. Jalankan pengujian dengan `php artisan test`.
 
 ## About Laravel
 

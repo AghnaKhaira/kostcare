@@ -94,6 +94,13 @@
                 </div>
             </form>
 
+            <div class="mt-5 rounded-lg border border-orange-200 bg-orange-50 p-4 text-center">
+                <p class="text-sm text-gray-700">Ingin bergabung sebagai cleaner?</p>
+                <a href="{{ route('cleaner.register') }}" class="mt-2 inline-flex items-center font-semibold text-orange-700 hover:text-orange-800">
+                    <i class="fas fa-broom mr-2"></i>Daftar sebagai Cleaner
+                </a>
+            </div>
+
             <!-- Benefits Info -->
             <div class="mt-6 pt-6 border-t border-gray-200">
                 <p class="text-sm text-gray-600 text-center mb-3">

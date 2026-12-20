@@ -12,7 +12,7 @@ class CleanerHonorariumController extends Controller
     {
         $honorariums = CleanerHonorarium::query()
             ->where('cleaner_id', $request->user('cleaner')->cleaner->id)
-            ->with('order.service')
+            ->with(['order.service', 'walletTransaction'])
             ->orderByDesc('created_at')
             ->paginate(12);
 
