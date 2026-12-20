@@ -21,6 +21,7 @@ use App\Http\Controllers\Cleaner\CleanerTaskController;
 use App\Http\Controllers\Cleaner\CleanerWalletController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderReviewController;
 use App\Http\Controllers\UserDashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,7 @@ Route::middleware('auth:web')->group(function () {
         Route::patch('/my/orders/{order}', [OrderController::class, 'updateOwner'])->name('orders.update');
         Route::delete('/my/orders/{order}', [OrderController::class, 'cancelOwner'])->name('orders.cancel');
         Route::get('/my/orders/{order}/assignments/{assignment}/photos/{photo}', [OrderController::class, 'showOwnerPhoto'])->name('orders.photos.show');
+        Route::post('/orders/{order}/review', [OrderReviewController::class, 'store'])->name('orders.reviews.store');
     });
 });
 

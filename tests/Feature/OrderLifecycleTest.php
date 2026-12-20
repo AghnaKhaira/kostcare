@@ -51,13 +51,23 @@ class OrderLifecycleTest extends TestCase
         $this->assertSame('perlu_dijadwalkan_ulang', $order->fresh()->status);
         $this->get(route('orders.guest.manage', $token))
             ->assertOk()
-            ->assertSee('Kirim jadwal baru');
+            ->assertSee('Kirim jadwal baru')
+            ->assertSee('<select name="booking_time"', false)
+            ->assertSee('value="06:00"', false)
+            ->assertSee('value="19:00"', false)
+            ->assertDontSee('value="05:00"', false);
 
         $newBookingDate = today()->addDays(2)->toDateString();
         $this->patch(route('orders.guest.update', $token), [
             'booking_date' => $order->fresh()->booking_date->toDateString(),
             'booking_time' => substr((string) $order->fresh()->booking_time, 0, 5),
         ])->assertSessionHasErrors('booking_date');
+        $this->assertSame('perlu_dijadwalkan_ulang', $order->fresh()->status);
+
+        $this->patch(route('orders.guest.update', $token), [
+            'booking_date' => $newBookingDate,
+            'booking_time' => '05:00',
+        ])->assertSessionHasErrors('booking_time');
         $this->assertSame('perlu_dijadwalkan_ulang', $order->fresh()->status);
 
         $this->patch(route('orders.guest.update', $token), [
@@ -244,7 +254,7 @@ class OrderLifecycleTest extends TestCase
             'customer_phone' => '08123456789',
             'customer_address' => 'Test address',
             'booking_date' => today()->addDay()->toDateString(),
-            'booking_time' => '09:30',
+            'booking_time' => '09:00',
             'notes' => 'Test note',
         ];
     }

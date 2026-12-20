@@ -35,7 +35,7 @@ class OrderController extends Controller
             'customer_phone' => 'required|string|max:20',
             'customer_address' => 'required|string',
             'booking_date' => 'required|date|after_or_equal:today',
-            'booking_time' => 'required|date_format:H:i',
+            'booking_time' => ['required', 'date_format:H:i', 'after_or_equal:06:00', 'before_or_equal:19:00'],
             'notes' => 'nullable|string',
             'use_points' => 'nullable|boolean',
         ]);
@@ -227,7 +227,7 @@ class OrderController extends Controller
             if ($lockedOrder->status === 'perlu_dijadwalkan_ulang') {
                 $validated = $request->validate([
                     'booking_date' => ['required', 'date', 'after_or_equal:today'],
-                    'booking_time' => ['required', 'date_format:H:i'],
+                    'booking_time' => ['required', 'date_format:H:i', 'after_or_equal:06:00', 'before_or_equal:19:00'],
                 ]);
                 if (
                     $lockedOrder->booking_date?->toDateString() === $validated['booking_date']
@@ -253,7 +253,7 @@ class OrderController extends Controller
                 'customer_phone' => ['required', 'string', 'max:20'],
                 'customer_address' => ['required', 'string'],
                 'booking_date' => ['required', 'date', 'after_or_equal:today'],
-                'booking_time' => ['required', 'date_format:H:i'],
+                'booking_time' => ['required', 'date_format:H:i', 'after_or_equal:06:00', 'before_or_equal:19:00'],
                 'notes' => ['nullable', 'string', 'max:1000'],
                 'aroma' => ['nullable', 'string', 'max:100'],
             ]);

@@ -80,4 +80,9 @@ class Order extends Model
             'dibatalkan' => 'Dibatalkan',
         ][$this->status] ?? $this->status;
     }
+
+    public function review()
+    {
+        return $this->hasOne(Review::class);
+    }
 }

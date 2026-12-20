@@ -51,6 +51,8 @@
 
 Buka `http://127.0.0.1:8000`. Seeder membuat akun admin demo `admin@kostcare.com` dengan password `password`; ganti password tersebut sebelum aplikasi digunakan secara publik.
 
+Setelah pesanan berstatus selesai, Customer dapat mengirim rating 1–5 bintang dan komentar opsional dari dashboard. Dashboard Admin menampilkan rating tersebut serta foto sebelum/sesudah yang diunggah Cleaner.
+
 ## Modul Cleaner
 
 Cleaner masuk melalui `/cleaner/login`. Akun Cleaner memakai `users` dengan `role=cleaner` dan profil aktif pada `cleaners`. Registrasi hanya mengaktifkan akun setelah Cleaner menerima perjanjian versi yang ditampilkan. Admin menugaskan order dari dashboard; status tugas mengikuti `menunggu` -> `dikerjakan` -> `selesai`. Status `orders` tetap dikelola Admin agar proses poin Customer tetap berjalan melalui alur yang sudah ada.

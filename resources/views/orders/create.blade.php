@@ -157,9 +157,17 @@
                             <label class="block text-gray-700 font-semibold mb-2" for="booking_time">
                                 <i class="fas fa-clock text-rose-500 mr-2"></i>Jam Kunjungan
                             </label>
-                            <input type="time" id="booking_time" name="booking_time" value="{{ old('booking_time') }}"
+                            <select id="booking_time" name="booking_time"
                                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500"
                                 required>
+                                <option value="">-- Pilih Jam --</option>
+                                @for ($hour = 6; $hour <= 19; $hour++)
+                                    @php
+                                        $time = sprintf('%02d:00', $hour);
+                                    @endphp
+                                    <option value="{{ $time }}" @selected(old('booking_time') === $time)>{{ $time }}</option>
+                                @endfor
+                            </select>
                         </div>
                     </div>
 

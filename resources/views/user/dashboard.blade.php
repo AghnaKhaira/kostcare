@@ -131,6 +131,7 @@
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Status</th>
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Harga</th>
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Poin</th>
+                                    <th class="text-left py-3 px-4 text-gray-600 font-semibold">Rating</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -188,6 +189,37 @@
                                             <span class="text-green-600 font-semibold">+10 poin ✓</span>
                                         @else
                                             <span class="text-gray-400 text-sm">Belum</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        @if($order->status === 'selesai')
+                                            @if($order->review)
+                                                <div class="font-semibold text-amber-500">{{ str_repeat('★', $order->review->rating) }} <span class="text-gray-500">{{ $order->review->rating }}/5</span></div>
+                                                @if($order->review->comment)
+                                                    <p class="mt-1 max-w-48 text-xs text-gray-500">{{ $order->review->comment }}</p>
+                                                @endif
+                                            @else
+                                                <form method="POST" action="{{ route('orders.reviews.store', $order) }}" class="min-w-52 space-y-2">
+                                                    @csrf
+                                                    <label for="rating-{{ $order->id }}" class="block text-xs font-semibold text-gray-600">Beri rating pesanan</label>
+                                                    <select id="rating-{{ $order->id }}" name="rating" required class="w-full rounded border border-gray-300 px-2 py-1 text-sm">
+                                                        <option value="">Pilih bintang</option>
+                                                        @for($rating = 5; $rating >= 1; $rating--)
+                                                            <option value="{{ $rating }}" @selected(old('rating') == $rating)>{{ str_repeat('★', $rating) }} ({{ $rating }}/5)</option>
+                                                        @endfor
+                                                    </select>
+                                                    @error('rating')
+                                                        <p class="text-xs text-red-600">{{ $message }}</p>
+                                                    @enderror
+                                                    <textarea name="comment" rows="2" maxlength="1000" class="w-full rounded border border-gray-300 px-2 py-1 text-sm" placeholder="Komentar (opsional)">{{ old('comment') }}</textarea>
+                                                    @error('comment')
+                                                        <p class="text-xs text-red-600">{{ $message }}</p>
+                                                    @enderror
+                                                    <button type="submit" class="rounded bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">Kirim rating</button>
+                                                </form>
+                                            @endif
+                                        @else
+                                            <span class="text-xs text-gray-400">Tersedia setelah selesai</span>
                                         @endif
                                     </td>
                                 </tr>

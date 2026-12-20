@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Review extends Model
 {
     protected $fillable = [
+        'order_id',
         'user_id',
         'service_id',
         'rating',
@@ -25,5 +26,10 @@ class Review extends Model
     public function service()
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
     }
 }

@@ -64,7 +64,15 @@
                         <input type="date" name="booking_date" value="{{ old('booking_date', $order->booking_date?->toDateString()) }}" min="{{ today()->toDateString() }}" required class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
                     </label>
                     <label class="text-sm font-semibold text-gray-700">Waktu
-                        <input type="time" name="booking_time" value="{{ old('booking_time', substr((string) $order->booking_time, 0, 5)) }}" required class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+                        <select name="booking_time" required class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+                            <option value="">Pilih jam</option>
+                            @for ($hour = 6; $hour <= 19; $hour++)
+                                @php
+                                    $time = sprintf('%02d:00', $hour);
+                                @endphp
+                                <option value="{{ $time }}" @selected(old('booking_time', substr((string) $order->booking_time, 0, 5)) === $time)>{{ $time }}</option>
+                            @endfor
+                        </select>
                     </label>
                     @if ($order->status !== 'perlu_dijadwalkan_ulang')
                         <label class="text-sm font-semibold text-gray-700 sm:col-span-2">Alamat

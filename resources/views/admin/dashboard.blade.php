@@ -194,6 +194,39 @@
                            class="ml-2 text-green-600 hover:text-green-800">
                             <i class="fab fa-whatsapp text-xl"></i>
                         </a>
+                        @if($order->status === 'selesai')
+                            <div class="mt-3 min-w-48 border-t border-gray-100 pt-3">
+                                <p class="text-xs font-semibold text-gray-600">Rating Customer</p>
+                                @if($order->review)
+                                    <p class="mt-1 font-semibold text-amber-500">
+                                        {{ str_repeat('★', $order->review->rating) }}
+                                        <span class="text-xs text-gray-500">{{ $order->review->rating }}/5 · {{ $order->review->user?->name }}</span>
+                                    </p>
+                                    @if($order->review->comment)
+                                        <p class="mt-1 whitespace-normal text-xs text-gray-600">{{ $order->review->comment }}</p>
+                                    @endif
+                                @else
+                                    <p class="mt-1 text-xs text-gray-400">Menunggu rating dari customer.</p>
+                                @endif
+
+                                <p class="mt-3 text-xs font-semibold text-gray-600">Foto dari Cleaner</p>
+                                @php($hasTaskPhotos = false)
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @foreach($order->cleanerAssignments as $assignment)
+                                        @foreach($assignment->photos as $photo)
+                                            @php($hasTaskPhotos = true)
+                                            <a href="{{ route('admin.orders.photos.show', [$order, $assignment, $photo]) }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded border border-gray-200">
+                                                <img src="{{ route('admin.orders.photos.show', [$order, $assignment, $photo]) }}" alt="Foto {{ $photo->photo_type === 'before' ? 'sebelum' : 'sesudah' }} pekerjaan" class="h-16 w-20 object-cover">
+                                                <span class="block px-1 py-0.5 text-center text-[10px] text-gray-600">{{ $photo->photo_type === 'before' ? 'Sebelum' : 'Sesudah' }}</span>
+                                            </a>
+                                        @endforeach
+                                    @endforeach
+                                </div>
+                                @if(!$hasTaskPhotos)
+                                    <p class="mt-1 text-xs text-gray-400">Belum ada foto dari Cleaner.</p>
+                                @endif
+                            </div>
+                        @endif
                     </td>
                 </tr>
                 @empty

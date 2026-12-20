@@ -24,7 +24,12 @@ class DashboardController extends Controller
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
         ]);
 
-        $ordersQuery = Order::with(['service', 'cleanerAssignments.cleaner'])->latest();
+        $ordersQuery = Order::with([
+            'service',
+            'review.user',
+            'cleanerAssignments.cleaner',
+            'cleanerAssignments.photos',
+        ])->latest();
         if (! empty($filters['search'])) {
             $term = $filters['search'];
             $ordersQuery->where(function ($query) use ($term) {
@@ -101,7 +106,7 @@ class DashboardController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['service', 'user', 'cleanerAssignments.cleaner', 'cleanerAssignments.photos']);
+        $order->load(['service', 'user', 'review.user', 'cleanerAssignments.cleaner', 'cleanerAssignments.photos']);
         $availableCleaners = $this->availableCleanersFor($order);
 
         return view('admin.orders.show', compact('order', 'availableCleaners'));
