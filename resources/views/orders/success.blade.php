@@ -32,7 +32,11 @@
                     
                     <div class="flex justify-between items-start">
                         <span class="text-gray-600">Harga:</span>
-                        <span class="font-semibold text-right">Rp {{ number_format($order->service_price_snapshot ?? $order->service->price, 0, ',', '.') }}</span>
+                        @if($order->is_free)
+                            <span class="font-semibold text-right text-green-700">Gratis</span>
+                        @else
+                            <span class="font-semibold text-right">Rp {{ number_format($order->service_price_snapshot ?? $order->service->price, 0, ',', '.') }}</span>
+                        @endif
                     </div>
                     
                     <div class="flex justify-between items-start">
@@ -71,16 +75,51 @@
                 </div>
             </div>
 
+            @if($order->is_free)
+                <div class="bg-green-50 border border-green-200 rounded-xl p-6 mb-6 text-center">
+                    <h3 class="font-bold text-green-800 text-lg">Tidak perlu pembayaran</h3>
+                    <p class="text-green-900 mt-2">Pesanan ini gratis karena menggunakan poin.</p>
+                </div>
+            @else
+                <div class="bg-white rounded-2xl shadow-xl p-6 mb-6 text-center">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Bayar via QRIS</h3>
+                    <p class="text-gray-600 mb-4">Scan QRIS ini dengan aplikasi bank atau e-wallet yang mendukung QRIS.</p>
+                    <img
+                        src="{{ asset('images/qris-merchant.png') }}"
+                        alt="QRIS GoPay Merchant"
+                        class="w-full max-w-sm mx-auto rounded-lg border"
+                    >
+                    <div class="mt-5 rounded-lg bg-purple-50 p-4">
+                        <p class="text-sm text-purple-800">Masukkan nominal pembayaran tepat sesuai pesanan:</p>
+                        <p class="text-2xl font-bold text-purple-900">
+                            Rp {{ number_format($order->service_price_snapshot ?? $order->service->price, 0, ',', '.') }}
+                        </p>
+                        <p class="mt-2 text-sm text-purple-800">Nomor order: {{ $order->order_number }}</p>
+                    </div>
+                    <p class="mt-4 text-sm text-gray-600">
+                        QRIS ini bersifat statis, jadi nominal perlu dimasukkan manual. Simpan bukti pembayaran;
+                        admin akan memverifikasi pembayaran secara manual.
+                    </p>
+                </div>
+            @endif
+
             <!-- Next Steps -->
             <div class="bg-purple-50 border border-purple-200 rounded-xl p-6 mb-6">
                 <h4 class="font-bold text-purple-800 mb-3 text-lg">
                     <i class="fas fa-lightbulb mr-2"></i>Langkah Selanjutnya
                 </h4>
-                <ol class="list-decimal list-inside space-y-2 text-purple-900">
-                    <li>Admin kami akan menghubungi Anda via WhatsApp untuk konfirmasi</li>
-                    <li>Pastikan WhatsApp Anda aktif dan dapat dihubungi</li>
-                    <li>Pembayaran akan diinfokan setelah layanan selesai</li>
-                </ol>
+                @if($order->is_free)
+                    <ol class="list-decimal list-inside space-y-2 text-purple-900">
+                        <li>Admin kami akan menghubungi Anda via WhatsApp untuk konfirmasi</li>
+                        <li>Pastikan WhatsApp Anda aktif dan dapat dihubungi</li>
+                    </ol>
+                @else
+                    <ol class="list-decimal list-inside space-y-2 text-purple-900">
+                        <li>Bayar menggunakan QRIS dengan nominal yang tertera di atas</li>
+                        <li>Simpan bukti pembayaran dan nomor order untuk konfirmasi</li>
+                        <li>Admin akan memverifikasi pembayaran secara manual dan menghubungi Anda</li>
+                    </ol>
+                @endif
             </div>
 
             @if ($guestManagementUrl)
