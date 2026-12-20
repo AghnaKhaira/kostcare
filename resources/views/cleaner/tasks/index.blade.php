@@ -14,7 +14,7 @@
             <label for="status" class="sr-only">Filter status</label>
             <select id="status" name="status" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:ring-orange-500">
                 <option value="">Semua tugas</option>
-                @foreach (['menunggu' => 'Menunggu', 'dikerjakan' => 'Sedang dikerjakan', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'] as $value => $label)
+                @foreach (['menunggu' => 'Diterima', 'dikerjakan' => 'Sedang dikerjakan', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'] as $value => $label)
                     <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
                 @endforeach
             </select>

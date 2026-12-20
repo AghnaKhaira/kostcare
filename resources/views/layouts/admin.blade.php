@@ -25,12 +25,18 @@
                     <i class="fas fa-broom text-3xl text-purple-600"></i>
                     <span class="text-2xl font-bold gradient-bg bg-clip-text text-transparent">KostCare Admin</span>
                 </a>
-                <div class="flex items-center space-x-6">
+                <div class="flex flex-wrap items-center justify-end gap-4">
                     <a href="{{ route('home') }}" target="_blank" class="text-gray-700 hover:text-purple-600 transition">
                         <i class="fas fa-external-link-alt mr-2"></i>Lihat Website
                     </a>
                     <a href="{{ route('admin.dashboard') }}" class="text-gray-700 hover:text-purple-600 transition font-semibold">
                         <i class="fas fa-chart-line mr-2"></i>Dashboard
+                    </a>
+                    <a href="{{ route('admin.honorariums.index') }}" class="text-gray-700 hover:text-purple-600 transition">
+                        <i class="fas fa-wallet mr-2"></i>Honor
+                    </a>
+                    <a href="{{ route('admin.cleaner-finance.index') }}" class="text-gray-700 hover:text-purple-600 transition">
+                        <i class="fas fa-money-check-alt mr-2"></i>Keuangan Cleaner
                     </a>
                     <div class="flex items-center space-x-3">
                         <div class="flex items-center space-x-2">

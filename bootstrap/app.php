@@ -20,8 +20,18 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Handle CSRF token mismatch - redirect to login
-        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, $request) {
+        // Handle expired CSRF tokens after Laravel maps them to HTTP 419.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            if ($request->routeIs('orders.guest.update', 'orders.guest.cancel')) {
+                return redirect()
+                    ->route('orders.guest.manage', ['token' => $request->route('token')])
+                    ->with('error', 'Sesi formulir berakhir. Halaman pesanan dimuat ulang; silakan coba lagi.');
+            }
+
             if ($request->is('admin/*')) {
                 return redirect()->route('admin.login')->with('error', 'Sesi login kamu expired, silakan login lagi.');
             }

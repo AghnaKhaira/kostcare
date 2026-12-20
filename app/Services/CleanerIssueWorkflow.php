@@ -114,11 +114,15 @@ class CleanerIssueWorkflow
                     'status' => 'Pembatalan penugasan/pesanan harus menggunakan status laporan dibatalkan.',
                 ]);
             }
-            if ($hasOperationalChange
-                && (! in_array($assignment->status, ['menunggu', 'dikerjakan'], true)
-                    || in_array($order->status, ['selesai', 'dibatalkan'], true))) {
+            if ($hasOperationalChange && in_array($order->status, ['selesai', 'dibatalkan'], true)) {
                 throw ValidationException::withMessages([
                     'status' => 'Tugas atau pesanan sudah ditutup dan tidak dapat dijadwalkan ulang atau dibatalkan.',
+                ]);
+            }
+            if (($replacementCleanerId || $hasScheduleChange || $resolutionAction === 'cancel_assignment')
+                && ($assignment->status !== 'menunggu' || $order->status !== 'dikonfirmasi')) {
+                throw ValidationException::withMessages([
+                    'status' => 'Petugas atau jadwal hanya dapat diubah sebelum pekerjaan dimulai.',
                 ]);
             }
 

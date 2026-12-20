@@ -39,9 +39,19 @@ class CleanerTaskWorkflow
                 ]);
             }
 
-            if ($order->status === 'dibatalkan') {
+            $expectedOrderStatus = $nextStatus === 'dikerjakan' ? 'dikonfirmasi' : 'dikerjakan';
+            if ($order->status !== $expectedOrderStatus) {
                 throw ValidationException::withMessages([
-                    'status' => 'Tugas untuk pesanan yang dibatalkan tidak dapat diperbarui.',
+                    'status' => 'Status pesanan tidak mengizinkan perubahan progres ini.',
+                ]);
+            }
+
+            $requiredPhotoType = $nextStatus === 'dikerjakan' ? 'before' : 'after';
+            if (! $currentAssignment->photos()->where('photo_type', $requiredPhotoType)->exists()) {
+                throw ValidationException::withMessages([
+                    'status' => $requiredPhotoType === 'before'
+                        ? 'Unggah foto kondisi sebelum pekerjaan terlebih dahulu.'
+                        : 'Unggah foto kondisi sesudah pekerjaan terlebih dahulu.',
                 ]);
             }
 
@@ -51,8 +61,14 @@ class CleanerTaskWorkflow
                 'changed_at' => now(),
                 'notes' => $notes,
             ]);
+            $order->update(['status' => $nextStatus === 'dikerjakan' ? 'dikerjakan' : 'selesai']);
 
             if ($nextStatus === 'selesai') {
+                if ($order->user_id && ! $order->is_free && ! $order->points_awarded) {
+                    $order->user->awardPoints(10);
+                    $order->update(['points_awarded' => true]);
+                }
+
                 $service = $order->service()->firstOrFail();
                 $servicePrice = $order->service_price_snapshot ?? $service->price;
                 $settings = CleanerCompensationSetting::current();
@@ -89,7 +105,24 @@ class CleanerTaskWorkflow
 
         try {
             return DB::transaction(function () use ($assignment, $photoType, $path) {
-                return $assignment->photos()->create([
+                $order = $assignment->order()->lockForUpdate()->firstOrFail();
+                $lockedAssignment = CleanerAssignment::query()
+                    ->where('order_id', $order->id)
+                    ->lockForUpdate()
+                    ->findOrFail($assignment->getKey());
+                $allowed = $photoType === 'before'
+                    ? $lockedAssignment->status === 'menunggu' && $order->status === 'dikonfirmasi'
+                    : $lockedAssignment->status === 'dikerjakan' && $order->status === 'dikerjakan';
+
+                if (! $allowed) {
+                    throw ValidationException::withMessages([
+                        'photo' => $photoType === 'before'
+                            ? 'Foto sebelum hanya dapat diunggah sebelum pekerjaan dimulai.'
+                            : 'Foto sesudah hanya dapat diunggah saat pekerjaan sedang dikerjakan.',
+                    ]);
+                }
+
+                return $lockedAssignment->photos()->create([
                     'photo_type' => $photoType,
                     'file_path' => $path,
                     'uploaded_at' => now(),

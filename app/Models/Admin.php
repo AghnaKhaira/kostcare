@@ -33,4 +33,14 @@ class Admin extends Authenticatable
     {
         return $this->hasMany(CleanerAssignment::class, 'assigned_by');
     }
+
+    public function verifiedHonorariums()
+    {
+        return $this->hasMany(CleanerHonorarium::class, 'verified_by');
+    }
+
+    public function cleanerCompensationSettings()
+    {
+        return $this->hasMany(CleanerCompensationSetting::class, 'updated_by');
+    }
 }

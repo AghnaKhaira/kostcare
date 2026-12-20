@@ -7,8 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class CleanerAssignment extends Model
 {
-    public $timestamps = false;
-
     protected $fillable = [
         'order_id',
         'cleaner_id',
@@ -21,6 +19,17 @@ class CleanerAssignment extends Model
     protected $casts = [
         'assigned_at' => 'datetime',
     ];
+
+    public function getStatusLabelAttribute(): string
+    {
+        return [
+            'assigned' => 'Diterima',
+            'menunggu' => 'Diterima',
+            'dikerjakan' => 'Sedang dikerjakan',
+            'selesai' => 'Selesai',
+            'dibatalkan' => 'Dibatalkan',
+        ][$this->status] ?? $this->status;
+    }
 
     public function scopeForCleaner(Builder $query, Cleaner $cleaner): Builder
     {

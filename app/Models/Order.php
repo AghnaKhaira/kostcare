@@ -23,6 +23,11 @@ class Order extends Model
         'service_price_snapshot',
         'cleaner_percentage_snapshot',
         'company_percentage_snapshot',
+        'guest_access_token_hash',
+    ];
+
+    protected $hidden = [
+        'guest_access_token_hash',
     ];
 
     protected $casts = [
@@ -62,5 +67,17 @@ class Order extends Model
     public function cleanerHonorariums()
     {
         return $this->hasMany(CleanerHonorarium::class);
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return [
+            'pending' => 'Menunggu verifikasi',
+            'perlu_dijadwalkan_ulang' => 'Perlu penjadwalan ulang',
+            'dikonfirmasi' => 'Terverifikasi',
+            'dikerjakan' => 'Sedang berjalan',
+            'selesai' => 'Selesai',
+            'dibatalkan' => 'Dibatalkan',
+        ][$this->status] ?? $this->status;
     }
 }

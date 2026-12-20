@@ -11,7 +11,9 @@ use App\Models\Service;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -22,10 +24,24 @@ class CleanerFinanceTest extends TestCase
 
     public function test_task_completion_creates_pending_honor_and_admin_verification_credits_it_once(): void
     {
+        Storage::fake('local');
         [$admin, $user, $cleaner, $assignment] = $this->createAssignment();
+        $assignment->update(['status' => 'menunggu']);
 
         $this->actingAs($user, 'cleaner')
-            ->patch(route('cleaner.tasks.status', $assignment), ['status' => 'selesai'])
+            ->post(route('cleaner.tasks.photos.store', $assignment), [
+                'photo_type' => 'before',
+                'photo' => UploadedFile::fake()->image('before.jpg'),
+            ])
+            ->assertRedirect();
+        $this->actingAs($user, 'cleaner')
+            ->patch(route('cleaner.tasks.status', $assignment), ['status' => 'dikerjakan'])
+            ->assertRedirect();
+        $this->post(route('cleaner.tasks.photos.store', $assignment), [
+            'photo_type' => 'after',
+            'photo' => UploadedFile::fake()->image('after.jpg'),
+        ])->assertRedirect();
+        $this->patch(route('cleaner.tasks.status', $assignment), ['status' => 'selesai'])
             ->assertRedirect();
 
         $honorarium = CleanerHonorarium::where('assignment_id', $assignment->id)->firstOrFail();
@@ -47,7 +63,8 @@ class CleanerFinanceTest extends TestCase
         $this->assertSame(1, WalletTransaction::where('honorarium_id', $honorarium->id)->count());
         $this->get(route('admin.cleaner-finance.index'))->assertOk();
 
-        $this->patch(route('admin.cleaner-finance.honorariums.verify', $honorarium))
+        $this->actingAs($admin, 'admin')
+            ->patch(route('admin.cleaner-finance.honorariums.verify', $honorarium))
             ->assertRedirect()
             ->assertSessionHasErrors('honorarium');
 

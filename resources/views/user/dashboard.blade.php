@@ -136,7 +136,9 @@
                             <tbody>
                                 @foreach($orders as $order)
                                 <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                    <td class="py-4 px-4 font-mono text-sm">{{ $order->order_number }}</td>
+                                    <td class="py-4 px-4 font-mono text-sm">
+                                        <a href="{{ route('orders.manage', $order) }}" class="font-semibold text-purple-700 hover:text-purple-900">{{ $order->order_number }}</a>
+                                    </td>
                                     <td class="py-4 px-4">
                                         <span class="font-semibold text-gray-800">{{ $order->service->name }}</span>
                                     </td>
@@ -144,15 +146,19 @@
                                     <td class="py-4 px-4">
                                         @if($order->status === 'pending')
                                             <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-semibold">
-                                                <i class="fas fa-clock mr-1"></i>Pending
+                                                <i class="fas fa-clock mr-1"></i>Menunggu verifikasi
+                                            </span>
+                                        @elseif($order->status === 'perlu_dijadwalkan_ulang')
+                                            <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-xs font-semibold">
+                                                <i class="fas fa-calendar-alt mr-1"></i>Perlu penjadwalan ulang
                                             </span>
                                         @elseif($order->status === 'dikonfirmasi')
                                             <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
-                                                <i class="fas fa-check mr-1"></i>Dikonfirmasi
+                                                <i class="fas fa-check mr-1"></i>Terverifikasi
                                             </span>
                                         @elseif($order->status === 'dikerjakan')
                                             <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-semibold">
-                                                <i class="fas fa-broom mr-1"></i>Dikerjakan
+                                                <i class="fas fa-broom mr-1"></i>Sedang berjalan
                                             </span>
                                         @elseif($order->status === 'selesai')
                                             <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
@@ -170,7 +176,7 @@
                                                 <i class="fas fa-gift mr-1"></i>GRATIS
                                             </span>
                                         @else
-                                            <span class="text-gray-800 font-semibold">Rp {{ number_format($order->service->price, 0, ',', '.') }}</span>
+                                            <span class="text-gray-800 font-semibold">Rp {{ number_format($order->service_price_snapshot ?? $order->service->price, 0, ',', '.') }}</span>
                                         @endif
                                     </td>
                                     <td class="py-4 px-4">

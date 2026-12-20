@@ -6,7 +6,7 @@
         'dibatalkan' => 'bg-red-100 text-red-800 ring-red-200',
     ];
     $labels = [
-        'menunggu' => 'Menunggu',
+        'menunggu' => 'Diterima',
         'dikerjakan' => 'Sedang dikerjakan',
         'selesai' => 'Selesai',
         'dibatalkan' => 'Dibatalkan',

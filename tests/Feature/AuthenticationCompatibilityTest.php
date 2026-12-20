@@ -52,4 +52,17 @@ class AuthenticationCompatibilityTest extends TestCase
         $response->assertRedirect('/admin/dashboard');
         $this->assertAuthenticatedAs($admin, 'admin');
     }
+
+    public function test_authenticated_admin_visiting_login_is_redirected_to_admin_dashboard(): void
+    {
+        $admin = Admin::create([
+            'name' => 'Test Admin',
+            'email' => 'authenticated-admin@example.invalid',
+            'password' => Hash::make('test-admin-password'),
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.login'))
+            ->assertRedirect(route('admin.dashboard'));
+    }
 }

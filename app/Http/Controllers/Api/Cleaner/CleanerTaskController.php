@@ -94,7 +94,10 @@ class CleanerTaskController extends Controller
 
         abort_unless(Storage::disk('local')->exists($photo->file_path), 404);
 
-        return Storage::disk('local')->response($photo->file_path);
+        $response = Storage::disk('local')->response($photo->file_path);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     public function history(Request $request, int $assignment)

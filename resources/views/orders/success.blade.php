@@ -32,7 +32,7 @@
                     
                     <div class="flex justify-between items-start">
                         <span class="text-gray-600">Harga:</span>
-                        <span class="font-semibold text-right">Rp {{ number_format($order->service->price, 0, ',', '.') }}</span>
+                        <span class="font-semibold text-right">Rp {{ number_format($order->service_price_snapshot ?? $order->service->price, 0, ',', '.') }}</span>
                     </div>
                     
                     <div class="flex justify-between items-start">
@@ -65,7 +65,7 @@
                     <div class="flex justify-between items-start pt-4 border-t">
                         <span class="text-gray-600">Status:</span>
                         <span class="px-4 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-semibold">
-                            Menunggu Konfirmasi
+                            {{ $order->status_label }}
                         </span>
                     </div>
                 </div>
@@ -82,6 +82,14 @@
                     <li>Pembayaran akan diinfokan setelah layanan selesai</li>
                 </ol>
             </div>
+
+            @if ($guestManagementUrl)
+                <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-6">
+                    <h4 class="font-bold text-amber-900"><i class="fas fa-lock mr-2"></i>Tautan pengelolaan pesanan</h4>
+                    <p class="mt-2 text-sm text-amber-800">Simpan tautan rahasia ini. Tautan memberi akses untuk melihat, mengubah, atau membatalkan pesanan sebelum diverifikasi.</p>
+                    <a href="{{ $guestManagementUrl }}" class="mt-4 inline-block rounded-lg bg-amber-700 px-5 py-3 font-semibold text-white hover:bg-amber-800">Kelola pesanan</a>
+                </div>
+            @endif
 
             <!-- Contact Support -->
             <div class="bg-white rounded-xl shadow p-6 text-center mb-6">

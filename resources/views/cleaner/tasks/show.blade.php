@@ -9,6 +9,14 @@
     $mapsUrl = $address ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($address) : null;
 @endphp
 <section class="space-y-5">
+    @if (session('success'))
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
+    @endif
+    @if ($errors->any())
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <ul class="list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
     <a href="{{ route('cleaner.tasks.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-orange-600">
         <i class="fa-solid fa-arrow-left"></i> Kembali ke daftar tugas
     </a>
@@ -68,17 +76,21 @@
                 <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900">Dokumentasi pekerjaan</h2>
-                        <p class="mt-1 text-sm text-slate-500">Foto disimpan privat dan hanya dapat dibuka oleh Cleaner terkait.</p>
+                        <p class="mt-1 text-sm text-slate-500">Foto disimpan privat. Foto kondisi sebelum wajib sebelum mulai; foto sesudah wajib sebelum menyelesaikan tugas.</p>
                     </div>
-                    @if (! in_array($assignment->status, ['selesai', 'dibatalkan'], true))
+                    @if ($assignment->status === 'menunggu')
                         <form method="POST" action="{{ route('cleaner.tasks.photos.store', $assignment) }}" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row">
                             @csrf
-                            <select name="photo_type" required class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                <option value="before">Sebelum</option>
-                                <option value="after">Sesudah</option>
-                            </select>
+                            <input type="hidden" name="photo_type" value="before">
                             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required class="w-full text-xs text-slate-600 sm:max-w-52">
-                            <button type="submit" class="rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-700">Unggah</button>
+                            <button type="submit" class="rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-700">Unggah foto sebelum</button>
+                        </form>
+                    @elseif ($assignment->status === 'dikerjakan')
+                        <form method="POST" action="{{ route('cleaner.tasks.photos.store', $assignment) }}" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row">
+                            @csrf
+                            <input type="hidden" name="photo_type" value="after">
+                            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required class="w-full text-xs text-slate-600 sm:max-w-52">
+                            <button type="submit" class="rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-slate-700">Unggah foto sesudah</button>
                         </form>
                     @endif
                 </div>
@@ -100,25 +112,33 @@
                 <h2 class="text-lg font-bold text-slate-900">Aksi tugas</h2>
                 <p class="mt-1 text-sm text-slate-500">Perubahan status dicatat pada riwayat pekerjaan.</p>
                 @if ($assignment->status === 'menunggu')
-                    <form method="POST" action="{{ route('cleaner.tasks.status', $assignment) }}" class="mt-5">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="status" value="dikerjakan">
-                        <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 font-bold text-white hover:bg-blue-700">
-                            <i class="fa-solid fa-play mr-2"></i>Mulai pekerjaan
-                        </button>
-                    </form>
+                    @if ($assignment->photos->contains('photo_type', 'before'))
+                        <form method="POST" action="{{ route('cleaner.tasks.status', $assignment) }}" class="mt-5">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="status" value="dikerjakan">
+                            <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 font-bold text-white hover:bg-blue-700">
+                                <i class="fa-solid fa-play mr-2"></i>Mulai pekerjaan
+                            </button>
+                        </form>
+                    @else
+                        <p class="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Unggah foto kondisi sebelum untuk membuka aksi mulai pekerjaan.</p>
+                    @endif
                 @elseif ($assignment->status === 'dikerjakan')
-                    <form method="POST" action="{{ route('cleaner.tasks.status', $assignment) }}" class="mt-5 space-y-3">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="status" value="selesai">
-                        <label for="completion_notes" class="block text-sm font-semibold text-slate-700">Catatan penyelesaian (opsional)</label>
-                        <textarea id="completion_notes" name="notes" rows="3" maxlength="1000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500"></textarea>
-                        <button type="submit" class="w-full rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700">
-                            <i class="fa-solid fa-circle-check mr-2"></i>Tandai selesai
-                        </button>
-                    </form>
+                    @if ($assignment->photos->contains('photo_type', 'after'))
+                        <form method="POST" action="{{ route('cleaner.tasks.status', $assignment) }}" class="mt-5 space-y-3">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="status" value="selesai">
+                            <label for="completion_notes" class="block text-sm font-semibold text-slate-700">Catatan penyelesaian (opsional)</label>
+                            <textarea id="completion_notes" name="notes" rows="3" maxlength="1000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500"></textarea>
+                            <button type="submit" class="w-full rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700">
+                                <i class="fa-solid fa-circle-check mr-2"></i>Tandai selesai
+                            </button>
+                        </form>
+                    @else
+                        <p class="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Unggah foto kondisi sesudah untuk menyelesaikan pekerjaan.</p>
+                    @endif
                 @else
                     <p class="mt-5 rounded-xl bg-slate-50 p-4 text-sm font-medium text-slate-600">Tidak ada tindakan status yang tersedia.</p>
                 @endif

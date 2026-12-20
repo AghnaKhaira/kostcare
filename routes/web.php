@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\CleanerAccountController as AdminCleanerAccountController;
 use App\Http\Controllers\Admin\CleanerAssignmentController as AdminCleanerAssignmentController;
 use App\Http\Controllers\Admin\CleanerFinanceController as AdminCleanerFinanceController;
 use App\Http\Controllers\Admin\CleanerInventoryController as AdminCleanerInventoryController;
 use App\Http\Controllers\Admin\CleanerIssueController as AdminCleanerIssueController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HonorController as AdminHonorController;
+use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Cleaner\CleanerAuthController;
 use App\Http\Controllers\Cleaner\CleanerDashboardController;
 use App\Http\Controllers\Cleaner\CleanerHistoryController;
@@ -28,10 +31,18 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::middleware('auth:web')->group(function () {
     Route::middleware('account.role:customer')->group(function () {
         Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('user.dashboard');
+        Route::get('/my/orders/{order}', [OrderController::class, 'manageOwner'])->name('orders.manage');
+        Route::patch('/my/orders/{order}', [OrderController::class, 'updateOwner'])->name('orders.update');
+        Route::delete('/my/orders/{order}', [OrderController::class, 'cancelOwner'])->name('orders.cancel');
+        Route::get('/my/orders/{order}/assignments/{assignment}/photos/{photo}', [OrderController::class, 'showOwnerPhoto'])->name('orders.photos.show');
     });
 });
 
 // Order Routes
+Route::get('/order/manage/{token}', [OrderController::class, 'manageGuest'])->name('orders.guest.manage');
+Route::patch('/order/manage/{token}', [OrderController::class, 'updateGuest'])->name('orders.guest.update');
+Route::delete('/order/manage/{token}', [OrderController::class, 'cancelGuest'])->name('orders.guest.cancel');
+Route::get('/order/manage/{token}/assignments/{assignment}/photos/{photo}', [OrderController::class, 'showGuestPhoto'])->name('orders.guest.photos.show');
 Route::get('/order/{service}', [OrderController::class, 'create'])->name('orders.create');
 Route::post('/order', [OrderController::class, 'store'])->name('orders.store');
 Route::get('/order/success/{order}', [OrderController::class, 'success'])->name('orders.success');
@@ -39,16 +50,37 @@ Route::get('/order/success/{order}', [OrderController::class, 'success'])->name(
 // Admin Routes
 Route::prefix('admin')->name('admin.')->group(function () {
     // Admin Login Routes (separate from user login)
+    Route::get('/login', [App\Http\Controllers\Admin\LoginController::class, 'showLogin'])->name('login');
     Route::middleware('guest:admin')->group(function () {
-        Route::get('/login', [App\Http\Controllers\Admin\LoginController::class, 'showLoginForm'])->name('login');
         Route::post('/login', [App\Http\Controllers\Admin\LoginController::class, 'login'])->name('login.submit');
     });
 
     // Admin Dashboard Routes (require admin auth)
     Route::middleware('auth:admin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/orders', [DashboardController::class, 'index'])->name('orders.index');
+        Route::get('/orders/status/{status}', [DashboardController::class, 'filterByStatus'])->name('orders.filter');
+        Route::post('/orders/{order}/validate', [DashboardController::class, 'validateOrder'])->name('orders.validate');
+        Route::post('/orders/{order}/request-reschedule', [DashboardController::class, 'requestReschedule'])->name('orders.request-reschedule');
+        Route::post('/orders/{order}/cancel', [DashboardController::class, 'cancelOrder'])->name('orders.cancel');
+        Route::get('/orders/{order}/assignments/{assignment}/photos/{photo}', [DashboardController::class, 'showTaskPhoto'])->name('orders.photos.show');
+        Route::get('/orders/{order}', [DashboardController::class, 'show'])->name('orders.show');
         Route::post('/orders/{order}/update-status', [DashboardController::class, 'updateStatus'])->name('orders.update-status');
         Route::post('/orders/{order}/assign-cleaner', [AdminCleanerAssignmentController::class, 'store'])->name('orders.assign-cleaner');
+        Route::patch('/assignments/{assignment}', [AdminCleanerAssignmentController::class, 'update'])->name('assignments.update');
+        Route::delete('/assignments/{assignment}', [AdminCleanerAssignmentController::class, 'destroy'])->name('assignments.destroy');
+        Route::get('/cleaners', [AdminCleanerAccountController::class, 'index'])->name('cleaners.index');
+        Route::post('/cleaners', [AdminCleanerAccountController::class, 'store'])->name('cleaners.store');
+        Route::patch('/cleaners/{cleaner}', [AdminCleanerAccountController::class, 'update'])->name('cleaners.update');
+        Route::delete('/cleaners/{cleaner}', [AdminCleanerAccountController::class, 'destroy'])->name('cleaners.destroy');
+        Route::get('/services', [AdminServiceController::class, 'index'])->name('services.index');
+        Route::post('/services', [AdminServiceController::class, 'store'])->name('services.store');
+        Route::patch('/services/{service}', [AdminServiceController::class, 'update'])->name('services.update');
+        Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('services.destroy');
+        Route::get('/honorariums', [AdminHonorController::class, 'index'])->name('honorariums.index');
+        Route::get('/honorariums/cleaners/{cleanerId}', [AdminHonorController::class, 'show'])->name('honorariums.show');
+        Route::patch('/honorariums/percentage', [AdminHonorController::class, 'updatePercentage'])->name('honorariums.percentage');
+        Route::patch('/honorariums/{honorId}/paid', [AdminHonorController::class, 'markAsPaid'])->name('honorariums.paid');
         Route::get('/cleaner-issues', [AdminCleanerIssueController::class, 'index'])->name('cleaner-issues.index');
         Route::patch('/cleaner-issues/{issue}', [AdminCleanerIssueController::class, 'update'])->name('cleaner-issues.update');
         Route::get('/cleaner-issues/{issue}/evidence', [AdminCleanerIssueController::class, 'evidence'])->name('cleaner-issues.evidence');

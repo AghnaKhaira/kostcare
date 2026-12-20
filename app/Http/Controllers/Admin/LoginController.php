@@ -8,9 +8,18 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
+    public function showLogin()
+    {
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('admin.login');
+    }
+
     public function showLoginForm()
     {
-        return view('admin.login');
+        return $this->showLogin();
     }
 
     public function login(Request $request)
@@ -23,7 +32,7 @@ class LoginController extends Controller
         // Use 'admin' guard for authentication
         if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
-            
+
             return redirect()->intended('/admin/dashboard');
         }
 
@@ -37,7 +46,7 @@ class LoginController extends Controller
         Auth::guard('admin')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
+
         return redirect('/admin/login');
     }
 }

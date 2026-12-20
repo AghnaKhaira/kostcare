@@ -80,8 +80,9 @@ class CleanerApiTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_task_status_must_follow_workflow_and_does_not_change_order_status(): void
+    public function test_task_transitions_require_stage_photos_and_update_order_status(): void
     {
+        Storage::fake('local');
         [$user, $cleaner] = $this->createCleaner();
         $assignment = $this->createAssignment($cleaner);
         Sanctum::actingAs($user, ['cleaner']);
@@ -92,14 +93,37 @@ class CleanerApiTest extends TestCase
         $this->assertDatabaseCount('task_status_history', 0);
 
         $this->patchJson("/api/cleaner/tasks/{$assignment->id}/status", ['status' => 'dikerjakan'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('status');
+        $this->assertSame('dikonfirmasi', $assignment->order->fresh()->status);
+
+        $this->postJson("/api/cleaner/tasks/{$assignment->id}/photos", [
+            'photo_type' => 'before',
+            'photo' => UploadedFile::fake()->image('before.jpg'),
+        ])->assertCreated();
+
+        $this->patchJson("/api/cleaner/tasks/{$assignment->id}/status", ['status' => 'dikerjakan'])
             ->assertOk()
             ->assertJsonPath('data.status', 'dikerjakan');
+        $this->assertSame('dikerjakan', $assignment->order->fresh()->status);
+
+        $this->patchJson("/api/cleaner/tasks/{$assignment->id}/status", [
+            'status' => 'selesai',
+            'notes' => 'Pekerjaan sudah selesai.',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('status');
+        $this->assertSame('dikerjakan', $assignment->fresh()->status);
+
+        $this->postJson("/api/cleaner/tasks/{$assignment->id}/photos", [
+            'photo_type' => 'after',
+            'photo' => UploadedFile::fake()->image('after.jpg'),
+        ])->assertCreated();
         $this->patchJson("/api/cleaner/tasks/{$assignment->id}/status", [
             'status' => 'selesai',
             'notes' => 'Pekerjaan sudah selesai.',
         ])->assertOk()->assertJsonPath('data.status', 'selesai');
 
-        $this->assertSame('dikonfirmasi', $assignment->order->fresh()->status);
+        $this->assertSame('selesai', $assignment->order->fresh()->status);
         $this->assertDatabaseCount('task_status_history', 2);
         $this->assertDatabaseHas('task_status_history', [
             'assignment_id' => $assignment->id,

@@ -31,6 +31,17 @@ class CleanerHonorarium extends Model
         'verified_at' => 'datetime',
     ];
 
+    public static function calculateShare(int $price, ?int $cleanerPercentage = null): array
+    {
+        $cleanerPercentage ??= CleanerCompensationSetting::current()->cleaner_percentage;
+        $cleanerAmount = intdiv($price * $cleanerPercentage, 100);
+
+        return [
+            'cleaner_amount' => $cleanerAmount,
+            'company_amount' => $price - $cleanerAmount,
+        ];
+    }
+
     public function order()
     {
         return $this->belongsTo(Order::class);
