@@ -129,6 +129,7 @@
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Layanan</th>
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Tanggal</th>
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Status</th>
+                                    <th class="text-left py-3 px-4 text-gray-600 font-semibold">Foto pekerjaan</th>
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Harga</th>
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Poin</th>
                                     <th class="text-left py-3 px-4 text-gray-600 font-semibold">Rating</th>
@@ -172,6 +173,28 @@
                                             </span>
                                             <a href="{{ route('orders.manage', $order) }}" class="ml-2 text-xs font-semibold text-purple-700 hover:text-purple-900">Atur jadwal ulang</a>
                                         @endif
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        @php
+                                            $hasTaskPhotos = false;
+                                        @endphp
+                                        <div class="flex min-w-36 flex-wrap gap-2">
+                                            @foreach($order->cleanerAssignments as $assignment)
+                                                @foreach($assignment->photos as $photo)
+                                                    @php
+                                                        $photoUrl = route('orders.photos.show', [$order, $assignment, $photo]);
+                                                        $hasTaskPhotos = true;
+                                                    @endphp
+                                                    <a href="{{ $photoUrl }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-gray-200">
+                                                        <img src="{{ $photoUrl }}" alt="Foto kondisi {{ $photo->photo_type === 'before' ? 'sebelum dibersihkan' : 'sesudah dibersihkan' }}" class="h-16 w-16 object-cover">
+                                                        <span class="block px-1 py-1 text-center text-[10px] font-semibold text-gray-600">{{ $photo->photo_type === 'before' ? 'Sebelum' : 'Sesudah' }}</span>
+                                                    </a>
+                                                @endforeach
+                                            @endforeach
+                                            @if(!$hasTaskPhotos)
+                                                <span class="text-xs text-gray-400">Belum ada foto</span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="py-4 px-4">
                                         @if($order->is_free)

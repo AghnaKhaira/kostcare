@@ -14,7 +14,7 @@ class UserDashboardController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $orders = $user->orders()->with(['service', 'review'])->latest()->paginate(10);
+        $orders = $user->orders()->with(['service', 'review', 'cleanerAssignments.photos'])->latest()->paginate(10);
         $completedOrders = $user->orders()->where('status', 'selesai')->count();
         $pendingOrders = $user->orders()->whereIn('status', ['pending', 'dikonfirmasi', 'dikerjakan'])->count();
         

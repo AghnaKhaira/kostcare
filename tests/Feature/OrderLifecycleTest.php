@@ -274,12 +274,27 @@ class OrderLifecycleTest extends TestCase
             'assigned_at' => now(),
             'status' => 'dikerjakan',
         ]);
-        $path = UploadedFile::fake()->image('before.jpg')->store('cleaner-tasks/'.$assignment->id, 'local');
+        $path = UploadedFile::fake()->create('before.jpg', 1, 'image/jpeg')->store('cleaner-tasks/'.$assignment->id, 'local');
         $photo = $assignment->photos()->create([
             'photo_type' => 'before',
             'file_path' => $path,
             'uploaded_at' => now(),
         ]);
+        $afterPath = UploadedFile::fake()->create('after.jpg', 1, 'image/jpeg')->store('cleaner-tasks/'.$assignment->id, 'local');
+        $afterPhoto = $assignment->photos()->create([
+            'photo_type' => 'after',
+            'file_path' => $afterPath,
+            'uploaded_at' => now(),
+        ]);
+
+        $this->actingAs($owner, 'web')
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('Foto pekerjaan')
+            ->assertSee('Sebelum')
+            ->assertSee('Sesudah')
+            ->assertSee(route('orders.photos.show', [$order, $assignment, $photo]), false)
+            ->assertSee(route('orders.photos.show', [$order, $assignment, $afterPhoto]), false);
 
         $this->actingAs($owner, 'web')
             ->get(route('orders.photos.show', [$order, $assignment, $photo]))
