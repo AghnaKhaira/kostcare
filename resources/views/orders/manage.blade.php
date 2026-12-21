@@ -10,6 +10,7 @@
     $cancelUrl = $guestToken
         ? route('orders.guest.cancel', $guestToken)
         : route('orders.cancel', $order);
+    $scheduleOnly = in_array($order->status, ['perlu_dijadwalkan_ulang', 'dibatalkan'], true);
 @endphp
 <section class="min-h-screen bg-gray-50 py-10">
     <main class="container mx-auto max-w-4xl space-y-6 px-4">
@@ -41,11 +42,15 @@
                     <div class="mt-6 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900">
                         Jadwal awal belum dapat dipenuhi karena tidak ada Cleaner yang tersedia. Pilih tanggal dan waktu baru; pesanan akan kembali menunggu verifikasi Admin.
                     </div>
+                @elseif ($order->status === 'dibatalkan')
+                    <div class="mt-6 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900">
+                        Pesanan ini dibatalkan. Jika ingin melanjutkan, pilih tanggal dan waktu baru; pesanan akan kembali menunggu verifikasi Admin.
+                    </div>
                 @endif
                 <form method="POST" action="{{ $updateUrl }}" class="mt-6 grid gap-4 border-t pt-6 sm:grid-cols-2">
                     @csrf
                     @method('PATCH')
-                    @if ($order->status !== 'perlu_dijadwalkan_ulang')
+                    @if (! $scheduleOnly)
                         <label class="text-sm font-semibold text-gray-700 sm:col-span-2">Layanan
                             <select name="service_id" required class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
                                 @foreach ($services as $service)
@@ -74,7 +79,7 @@
                             @endfor
                         </select>
                     </label>
-                    @if ($order->status !== 'perlu_dijadwalkan_ulang')
+                    @if (! $scheduleOnly)
                         <label class="text-sm font-semibold text-gray-700 sm:col-span-2">Alamat
                             <textarea name="customer_address" rows="3" required class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">{{ old('customer_address', $order->mahasiswa_address) }}</textarea>
                         </label>
@@ -87,15 +92,17 @@
                     @endif
                     <div class="flex flex-wrap gap-3 sm:col-span-2">
                         <button class="rounded-lg bg-purple-700 px-5 py-3 font-bold text-white hover:bg-purple-800">
-                            {{ $order->status === 'perlu_dijadwalkan_ulang' ? 'Kirim jadwal baru' : 'Simpan perubahan' }}
+                            {{ $scheduleOnly ? 'Kirim jadwal baru' : 'Simpan perubahan' }}
                         </button>
                     </div>
                 </form>
-                <form method="POST" action="{{ $cancelUrl }}" class="mt-4 border-t pt-4" onsubmit="return confirm('Batalkan pesanan ini?')">
-                    @csrf
-                    @method('DELETE')
-                    <button class="rounded-lg border border-red-200 px-5 py-3 font-bold text-red-700 hover:bg-red-50">Batalkan pesanan</button>
-                </form>
+                @if ($order->status !== 'dibatalkan')
+                    <form method="POST" action="{{ $cancelUrl }}" class="mt-4 border-t pt-4" onsubmit="return confirm('Batalkan pesanan ini?')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="rounded-lg border border-red-200 px-5 py-3 font-bold text-red-700 hover:bg-red-50">Batalkan pesanan</button>
+                    </form>
+                @endif
             @else
                 <dl class="mt-6 grid gap-5 border-t pt-6 sm:grid-cols-2">
                     <div><dt class="text-xs font-bold uppercase text-gray-500">Layanan</dt><dd class="mt-1 font-semibold text-gray-900">{{ $order->service?->name }}</dd><dd class="text-sm text-gray-600">Rp {{ number_format($order->service_price_snapshot ?? $order->service?->price ?? 0, 0, ',', '.') }}</dd></div>

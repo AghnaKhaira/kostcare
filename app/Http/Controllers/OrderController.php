@@ -106,9 +106,15 @@ class OrderController extends Controller
         $guestManagementUrl = $hasGuestAccess
             ? route('orders.guest.manage', $guestToken)
             : null;
+        $managementUrl = $isOwner
+            ? route('orders.manage', $order)
+            : $guestManagementUrl;
+        $cancelUrl = $isOwner
+            ? route('orders.cancel', $order)
+            : route('orders.guest.cancel', $guestToken);
 
         return response()
-            ->view('orders.success', compact('order', 'guestManagementUrl'))
+            ->view('orders.success', compact('order', 'guestManagementUrl', 'managementUrl', 'cancelUrl'))
             ->header('Referrer-Policy', 'no-referrer')
             ->header('Cache-Control', 'private, no-store');
     }
@@ -208,7 +214,7 @@ class OrderController extends Controller
 
     private function canCustomerManage(Order $order): bool
     {
-        return in_array($order->status, ['pending', 'perlu_dijadwalkan_ulang'], true)
+        return in_array($order->status, ['pending', 'perlu_dijadwalkan_ulang', 'dibatalkan'], true)
             && ! $order->cleanerAssignments()
                 ->whereIn('status', ['assigned', 'menunggu', 'dikerjakan'])
                 ->exists();
@@ -224,7 +230,7 @@ class OrderController extends Controller
                 ]);
             }
 
-            if ($lockedOrder->status === 'perlu_dijadwalkan_ulang') {
+            if (in_array($lockedOrder->status, ['perlu_dijadwalkan_ulang', 'dibatalkan'], true)) {
                 $validated = $request->validate([
                     'booking_date' => ['required', 'date', 'after_or_equal:today'],
                     'booking_time' => ['required', 'date_format:H:i', 'after_or_equal:06:00', 'before_or_equal:19:00'],
@@ -289,7 +295,10 @@ class OrderController extends Controller
     {
         DB::transaction(function () use ($order) {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
-            if (! $this->canCustomerManage($lockedOrder)) {
+            if (
+                ! in_array($lockedOrder->status, ['pending', 'perlu_dijadwalkan_ulang'], true)
+                || ! $this->canCustomerManage($lockedOrder)
+            ) {
                 throw ValidationException::withMessages([
                     'order' => 'Pesanan hanya dapat dibatalkan saat menunggu verifikasi atau penjadwalan ulang.',
                 ]);

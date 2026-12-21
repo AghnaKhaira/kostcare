@@ -32,6 +32,10 @@ class OrderLifecycleTest extends TestCase
         $order = Order::query()->sole();
         $this->assertSame(hash('sha256', $token), $order->guest_access_token_hash);
         $this->get(route('orders.success', $order))->assertNotFound();
+        $this->get(route('orders.success', $order).'?access='.urlencode($token))
+            ->assertOk()
+            ->assertSee('Batalkan pesanan')
+            ->assertSee(route('orders.guest.cancel', $token), false);
         $this->get(route('orders.guest.manage', $token))
             ->assertOk()
             ->assertSee($order->order_number)
@@ -79,10 +83,15 @@ class OrderLifecycleTest extends TestCase
 
         $this->delete(route('orders.guest.cancel', $token))->assertRedirect();
         $this->assertSame('dibatalkan', $order->fresh()->status);
+        $this->get(route('orders.guest.manage', $token))
+            ->assertOk()
+            ->assertSee('Kirim jadwal baru');
         $this->patch(route('orders.guest.update', $token), [
             'booking_date' => today()->addDays(3)->toDateString(),
             'booking_time' => '12:00',
-        ])->assertSessionHasErrors('order');
+        ])->assertSessionHas('success');
+        $this->assertSame('pending', $order->fresh()->status);
+        $this->assertSame(today()->addDays(3)->toDateString(), $order->fresh()->booking_date->toDateString());
     }
 
     public function test_customer_can_reschedule_and_admin_must_verify_the_updated_order(): void
@@ -130,6 +139,63 @@ class OrderLifecycleTest extends TestCase
         $this->assertSame('dikonfirmasi', $order->fresh()->status);
     }
 
+    public function test_customer_can_reschedule_an_order_cancelled_by_admin(): void
+    {
+        $admin = $this->createAdmin();
+        $owner = User::factory()->create(['role' => 'customer']);
+        $cleanerUser = User::factory()->create(['role' => 'cleaner']);
+        $cleaner = Cleaner::create([
+            'user_id' => $cleanerUser->id,
+            'name' => 'Assigned Cleaner',
+            'phone' => '08123456789',
+            'is_active' => true,
+        ]);
+        $service = $this->createService();
+        $order = $this->createOrder($service, $owner, 'dikonfirmasi');
+        $assignment = CleanerAssignment::create([
+            'order_id' => $order->id,
+            'cleaner_id' => $cleaner->id,
+            'assigned_by' => $admin->id,
+            'assigned_at' => now(),
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.orders.cancel', $order))
+            ->assertSessionHas('success');
+        $this->assertSame('dibatalkan', $order->fresh()->status);
+        $this->assertSame('dibatalkan', $assignment->fresh()->status);
+
+        $this->actingAs($owner, 'web')
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('Atur jadwal ulang')
+            ->assertSee('Detail pesanan')
+            ->assertSee(route('orders.success', $order), false);
+
+        $this->get(route('orders.success', $order))
+            ->assertOk()
+            ->assertSee('Detail Pesanan')
+            ->assertSee('Pesanan Dibatalkan')
+            ->assertDontSee('Bayar via QRIS')
+            ->assertSee('Atur jadwal ulang');
+
+        $this->actingAs($owner, 'web')
+            ->get(route('orders.manage', $order))
+            ->assertOk()
+            ->assertSee('Kirim jadwal baru');
+
+        $newBookingDate = today()->addDays(3)->toDateString();
+        $this->patch(route('orders.update', $order), [
+            'booking_date' => $newBookingDate,
+            'booking_time' => '11:00',
+        ])->assertSessionHas('success');
+
+        $this->assertSame('pending', $order->fresh()->status);
+        $this->assertSame($newBookingDate, $order->fresh()->booking_date->toDateString());
+        $this->assertSame(1, Order::query()->count());
+    }
+
     public function test_customer_can_only_manage_owned_pending_orders(): void
     {
         $owner = User::factory()->create(['role' => 'customer']);
@@ -147,10 +213,19 @@ class OrderLifecycleTest extends TestCase
             ->get(route('orders.manage', $order))
             ->assertOk()
             ->assertSee('Simpan perubahan');
+        $this->get(route('orders.success', $order))
+            ->assertOk()
+            ->assertSee('Batalkan pesanan')
+            ->assertSee(route('orders.cancel', $order), false);
         $this->patch(route('orders.update', $order), $this->orderData($service))
             ->assertRedirect();
         $this->delete(route('orders.cancel', $order))->assertRedirect();
         $this->assertSame('dibatalkan', $order->fresh()->status);
+        $this->get(route('orders.success', $order))
+            ->assertOk()
+            ->assertSee('Pesanan Dibatalkan')
+            ->assertDontSee('Bayar via QRIS')
+            ->assertSee('Atur jadwal ulang');
     }
 
     public function test_customer_cannot_edit_or_cancel_verified_or_assigned_orders(): void
@@ -158,6 +233,11 @@ class OrderLifecycleTest extends TestCase
         $owner = User::factory()->create(['role' => 'customer']);
         $service = $this->createService();
         $order = $this->createOrder($service, $owner, 'dikonfirmasi');
+
+        $this->actingAs($owner, 'web')
+            ->get(route('orders.success', $order))
+            ->assertOk()
+            ->assertDontSee('Batalkan pesanan');
 
         $this->actingAs($owner, 'web')
             ->patch(route('orders.update', $order), $this->orderData($service))

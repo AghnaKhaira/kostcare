@@ -139,6 +139,7 @@
                                 <tr class="border-b border-gray-100 hover:bg-gray-50">
                                     <td class="py-4 px-4 font-mono text-sm">
                                         <a href="{{ route('orders.manage', $order) }}" class="font-semibold text-purple-700 hover:text-purple-900">{{ $order->order_number }}</a>
+                                        <a href="{{ route('orders.success', $order) }}" class="mt-1 inline-block font-sans text-xs font-semibold text-purple-700 hover:text-purple-900">Detail pesanan</a>
                                     </td>
                                     <td class="py-4 px-4">
                                         <span class="font-semibold text-gray-800">{{ $order->service->name }}</span>
@@ -169,6 +170,7 @@
                                             <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">
                                                 <i class="fas fa-times mr-1"></i>Dibatalkan
                                             </span>
+                                            <a href="{{ route('orders.manage', $order) }}" class="ml-2 text-xs font-semibold text-purple-700 hover:text-purple-900">Atur jadwal ulang</a>
                                         @endif
                                     </td>
                                     <td class="py-4 px-4">
